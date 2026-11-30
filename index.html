@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Adviento</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- PORTADA -->
+    <div id="landing-view">
+        <p class="landing-subtitle">Diciembre ha llegado</p>
+        <h1 class="landing-title">Te espero dentro</h1>
+        
+        <div class="main-door" onclick="enterCalendar()">
+            <div class="door-label">Agus</div>
+        </div>
+
+        <p class="door-instruction">Toca la puerta para entrar</p>
+    </div>
+
+    <!-- CALENDARIO -->
+    <div id="calendar-view">
+        <div class="header-calendar">
+            <h1>Agus</h1>
+            <p>Siendo informática (o intentándolo) quería volar la creatividad y hacerte este calendario de adviento virtual, vas a abrir 24 trocitos de nosotras. Una puerta cada día. Te amo con locura mi chiquita.</p>
+        </div>
+
+        <div class="grid-container" id="grid-container">
+            <!-- El JS inyectará las cajas aquí -->
+        </div>
+    </div>
+
+    <script>
+        function enterCalendar() {
+            const landing = document.getElementById('landing-view');
+            const calendar = document.getElementById('calendar-view');
+            
+            landing.style.opacity = '0';
+            setTimeout(() => {
+                landing.style.display = 'none';
+                calendar.style.display = 'block';
+                setTimeout(() => calendar.style.opacity = '1', 50);
+            }, 500);
+        }
+
+        const gridContainer = document.getElementById('grid-container');
+        
+        // Nuevo orden para que encaje como un rectángulo perfecto sin usar huecos nulos
+        // El 24 y el 14 al medir 2x2 encajan ocupando las esquinas de las filas 3 y 4
+        const layout = [
+            7, 15, 1, 22, 4, 9,
+            13, 18, 2, 8, 11, 23,
+            24, 19, 5, 14,
+            12, 6,
+            17, 3, 16, 20, 21, 10
+        ];
+
+        const today = new Date();
+        
+        //const currentMonth = today.getMonth() + 1; 
+        //const currentDay = today.getDate();
+
+        // Para hacer pruebas y ver las puertas abiertas sin esperar a diciembre, 
+        // descomenta la siguiente línea y cambia el currentDay:
+         const currentMonth = 12; const currentDay = 24; 
+
+        let normalDayCounter = 0; 
+
+        layout.forEach(dayNumber => {
+            const dayElement = document.createElement('div');
+            
+            if (dayNumber === 24) {
+                dayElement.className = 'day-box bg-gold day-24';
+            } else if (dayNumber === 14) {
+                // Le damos el fondo rojo pero la clase day-14 que lo hace gigante (2x2)
+                dayElement.className = 'day-box bg-red day-14'; 
+            } else {
+                const colorClass = normalDayCounter % 2 === 0 ? 'bg-red' : 'bg-grey';
+                dayElement.className = `day-box ${colorClass}`;
+                normalDayCounter++;
+            }
+            
+            dayElement.textContent = dayNumber;
+
+            const isUnlocked = currentMonth === 12 && currentDay >= dayNumber;
+
+            if (!isUnlocked) {
+                dayElement.classList.add('locked');
+                dayElement.addEventListener('click', () => {
+                    alert(`¡Tramposa! Aún no es día ${dayNumber}.`);
+                });
+            } else {
+                dayElement.addEventListener('click', () => {
+                    window.location.href = `dia${dayNumber}.html`;
+                });
+            }
+
+            gridContainer.appendChild(dayElement);
+        });
+    </script>
+</body>
+</html>

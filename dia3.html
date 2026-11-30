@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 3 - Nuestra canción</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        /* --- TARJETA DEL REPRODUCTOR --- */
+        .player-card {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 35px 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- DISCO DE VINILO --- */
+        .vinyl {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle, #111 0%, #111 42%, #222 43%, #111 45%, #1c1c1c 60%, #111 62%, #222 75%, #111 77%, #0a0a0a 100%);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 0 10px rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 25px;
+            animation: spin 6s linear infinite;
+            animation-play-state: paused; /* Quieto hasta que suene la música */
+        }
+
+        .vinyl.playing {
+            animation-play-state: running;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Foto central del vinilo */
+        .vinyl-photo {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--door-gold);
+        }
+
+        /* Agujero central del vinilo */
+        .vinyl-hole {
+            width: 14px;
+            height: 14px;
+            background-color: var(--card-bg);
+            border-radius: 50%;
+            position: absolute;
+            border: 2px solid #222;
+        }
+
+        /* --- INFO DE LA CANCIÓN --- */
+        .song-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .song-artist {
+            font-size: 1rem;
+            color: var(--door-gold);
+            margin-bottom: 20px;
+        }
+
+        /* --- CONTROLES --- */
+        .play-btn {
+            background-color: var(--door-gold);
+            color: #0b0e14;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(139, 125, 86, 0.4);
+        }
+
+        .play-btn:hover {
+            transform: scale(1.08);
+            background-color: #a39368;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--door-gold);
+            transition: width 0.1s linear;
+        }
+
+        .note {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #d0d0d0;
+            font-style: italic;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 3</h1>
+        <p class="subtitle">Dale al play para escuchar la sorpresa de hoy 🎵</p>
+
+        <div class="player-card">
+            <!-- VINILO -->
+            <div class="vinyl" id="vinyl">
+                <!-- PON AQUÍ EL NOMBRE DE VUESTRA FOTO -->
+                <img src="foto_dia3.jpeg" alt="Nosotros" class="vinyl-photo">
+                <div class="vinyl-hole"></div>
+            </div>
+
+            <!-- INFO -->
+            <div class="song-title">TOA</div>
+            <div class="song-artist">Dei V & De La Rose</div>
+
+            <!-- BOTÓN PLAY / PAUSE -->
+            <button class="play-btn" id="play-btn">▶</button>
+
+            <!-- BARRA DE PROGRESO -->
+            <div class="progress-container" id="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <!-- NOTA PERSONAL -->
+            <p class="note">
+                "Cada vez que suena esta canción me acuerdo de ti porque fue la primera historia que subistes después y me impactó, 
+                salías muy muy guapa. Hay otras muchas que me recuerdan a ti y ya lo sabes :)"
+            </p>
+        </div>
+
+        <!-- ARCHIVO DE AUDIO (PON EL MP3 EN LA MISMA CARPETA) -->
+        <audio id="audio" src="toa.mp3"></audio>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        const audio = document.getElementById('audio');
+        const playBtn = document.getElementById('play-btn');
+        const vinyl = document.getElementById('vinyl');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                vinyl.classList.add('playing');
+                playBtn.textContent = '⏸';
+            } else {
+                audio.pause();
+                vinyl.classList.remove('playing');
+                playBtn.textContent = '▶';
+            }
+        });
+
+        // Actualizar barra de progreso mientras suena
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progressBar.style.width = `${percent}%`;
+            }
+        });
+
+        // Permitir adelantar o atrasar haciendo clic en la barra
+        progressContainer.addEventListener('click', (e) => {
+            const width = progressContainer.clientWidth;
+            const clickX = e.offsetX;
+            if (audio.duration) {
+                audio.currentTime = (clickX / width) * audio.duration;
+            }
+        });
+
+        // Parar el vinilo cuando acabe la canción
+        audio.addEventListener('ended', () => {
+            vinyl.classList.remove('playing');
+            playBtn.textContent = '▶';
+            progressBar.style.width = '0%';
+        });
+    </script>
+
+</body>
+</html>

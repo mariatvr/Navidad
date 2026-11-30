@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 2 - Mini Test</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        /* Tarjeta del test y del secreto */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 30px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+        }
+
+        .progress {
+            font-size: 0.85rem;
+            color: var(--door-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: #2e7d32;
+            border-color: #4caf50;
+        }
+
+        .option-btn.wrong {
+            background-color: #9b2c2c;
+            border-color: #e53e3e;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .feedback {
+            margin-top: 15px;
+            min-height: 24px;
+            font-size: 0.95rem;
+            color: #e57373;
+        }
+
+        /* Sección del secreto (oculta al principio) */
+        #secret-box {
+            display: none;
+            animation: fadeIn 1s ease;
+            border: 1px solid var(--door-gold);
+        }
+
+        .secret-title {
+            color: var(--door-gold);
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+        }
+
+        .secret-text {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #e6e6e6;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 2</h1>
+        <p class="subtitle">Acierta todas las preguntas para desbloquear un secreto mío 🤫</p>
+
+        <!-- CAJA DEL TEST -->
+        <div class="card" id="quiz-box">
+            <div class="progress" id="progress">Pregunta 1 de 4</div>
+            <h2 class="question-text" id="question-text"></h2>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <!-- CAJA DEL SECRETO DESBLOQUEADO -->
+        <div class="card" id="secret-box">
+            <h2 class="secret-title">🔓 ¡Secreto desbloqueado!</h2>
+            <p class="secret-text">
+                <!-- AQUÍ ESCRIBES TU SECRETO O CURIOSIDAD -->
+                De pequeña con unos 11 años (por ahí aprox no sé) por navidad recuerdo que mi mamá decía que no teníamos dinero y tal. Yo ya descubrí que 
+                Papá Noel y los Reyes Magos no existían pero mi mamá no sabia que yo lo sabía. Entonces yo observaba a mi mamá y como veía que no compraba nada 
+                pues estando con ella en el Corte Inglés me puse a llorar pensando que no teníamos dinero para comprar regalos por Navidad. Mi mamá me preguntaba 
+                por qué lloraba pero como no podía decirle porque no quería que supiera que descubrí que los reyes y papa noel no existían pues no le dije nada. 
+                Ese año si que tuvimos regalos bajo el árbol igualmente JAJAAJJAJ
+            </p>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        // EDITA AQUÍ TUS PREGUNTAS, OPCIONES Y RESPUESTA CORRECTA
+        // (Nota: "correct" empieza en 0 -> 0 es la primera opción, 1 la segunda, 2 la tercera)
+        const questions = [
+            {
+                question: "¿Quién tarda más en arreglarse cuando vamos a salir?",
+                options: ["Agus (obviamente)", "Mate", "Las dos igual"],
+                correct: 0,
+                wrongMsg: "¡Mentira! Sabes perfectamente que esa no es 😂"
+            },
+            {
+                question: "¿Cuál es el plan que elegimos siempre que tenemos tiempo libre?",
+                options: ["Ir a la sierra", "Ir al centro comercial", "Jugar al valorant"],
+                correct: 2,
+                wrongMsg: "Ni de coña... ¡Prueba otra vez!"
+            },
+            {
+                question: "¿Que hago siempre cuando estoy por dormirme?",
+                options: ["Coger la mantita", "Mover el pie", "Ambas jiji"],
+                correct: 2,
+                wrongMsg: "Lee bien por dios que está reee fáaaacil 👀"
+            },
+            {
+                question: "¿Qué es lo primero que pienso cuando me levanto?",
+                options: ["En volver a dormirme", "En ti ❤️", "En el desayuno"],
+                correct: 1,
+                wrongMsg: "Bueno, un poco también, pero hay una respuesta mejor..."
+            }
+        ];
+
+        let currentQuestion = 0;
+
+        const progressEl = document.getElementById('progress');
+        const questionEl = document.getElementById('question-text');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const quizBox = document.getElementById('quiz-box');
+        const secretBox = document.getElementById('secret-box');
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            progressEl.textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+            questionEl.textContent = q.question;
+            optionsEl.innerHTML = '';
+            feedbackEl.textContent = '';
+
+            q.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = optionText;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            const q = questions[currentQuestion];
+
+            if (selectedIndex === q.correct) {
+                btnElement.classList.add('correct');
+                feedbackEl.style.color = '#81c784';
+                feedbackEl.textContent = '¡Correcto! ✨';
+
+                // Desactivar botones brevemente mientras pasa a la siguiente
+                const allButtons = optionsEl.querySelectorAll('button');
+                allButtons.forEach(b => b.disabled = true);
+
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < questions.length) {
+                        loadQuestion();
+                    } else {
+                        // Mostrar el secreto
+                        quizBox.style.display = 'none';
+                        secretBox.style.display = 'block';
+                    }
+                }, 800);
+            } else {
+                btnElement.classList.add('wrong');
+                feedbackEl.style.color = '#e57373';
+                feedbackEl.textContent = q.wrongMsg;
+
+                setTimeout(() => {
+                    btnElement.classList.remove('wrong');
+                }, 400);
+            }
+        }
+
+        // Arrancar el test
+        loadQuestion();
+    </script>
+
+</body>
+</html>
