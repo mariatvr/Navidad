@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 8 - Puzle</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+        }
+
+        .stats {
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: var(--door-gold);
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* --- TABLERO DEL PUZLE --- */
+        .puzzle-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto 28px auto;
+            padding: 6px;
+            background-color: var(--card-bg);
+            border: 2px solid var(--door-gold);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            transition: gap 0.5s ease;
+        }
+
+        /* Cuando se completa, quitamos las separaciones */
+        .puzzle-board.solved {
+            gap: 0;
+        }
+
+        .puzzle-piece {
+            width: 100%;
+            height: 100%;
+            background-size: 300% 300%;
+            background-repeat: no-repeat;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-radius 0.5s ease;
+        }
+
+        .puzzle-board.solved .puzzle-piece {
+            border-radius: 0;
+            cursor: default;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(0.97);
+        }
+
+        .puzzle-board.solved .puzzle-piece:hover {
+            transform: none;
+        }
+
+        /* Pieza seleccionada para intercambiar */
+        .puzzle-piece.selected {
+            outline: 3px solid var(--door-gold);
+            transform: scale(0.93);
+            box-shadow: 0 0 15px rgba(139, 125, 86, 0.8);
+            z-index: 2;
+        }
+
+        /* --- MENSAJE AL GANAR --- */
+        .win-message {
+            display: none;
+            background-color: var(--card-bg);
+            border: 1px solid var(--door-gold);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .win-message h2 {
+            color: var(--door-gold);
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .win-message p {
+            color: #e0e0e0;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .retry-btn {
+            background-color: transparent;
+            color: var(--door-gold);
+            border: 1px solid var(--door-gold);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .retry-btn:hover {
+            background-color: var(--door-gold);
+            color: #0b0e14;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 8</h1>
+        <p class="subtitle">Toca dos piezas para intercambiarlas hasta completar nuestra foto 🧩</p>
+
+        <div class="stats">Movimientos: <span id="moves">0</span></div>
+
+        <!-- TABLERO 3x3 -->
+        <div class="puzzle-board" id="puzzle-board"></div>
+
+        <!-- MENSAJE FINAL -->
+        <div class="win-message" id="win-message">
+            <h2>✨ ¡Puzle completado! ✨</h2>
+            <p>
+                <!-- AQUÍ PUEDES CAMBIAR EL MENSAJE FINAL -->
+                Me encantó ir al estadio ese día con tu familia a ver a argentina y que estuviera tu nona fue aún más especial. Te quiero mucho mucho ❤️
+            </p>
+            <button class="retry-btn" onclick="startGame()">Jugar otra vez</button>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        // PON AQUÍ EL NOMBRE DE VUESTRA FOTO (mejor si es cuadrada o casi cuadrada)
+        const PHOTO_SRC = 'foto_dia8.jpeg';
+
+        const board = document.getElementById('puzzle-board');
+        const movesEl = document.getElementById('moves');
+        const winMessage = document.getElementById('win-message');
+
+        let order = [];
+        let selectedIndex = null;
+        let moves = 0;
+        let isSolved = false;
+
+        function startGame() {
+            moves = 0;
+            selectedIndex = null;
+            isSolved = false;
+            movesEl.textContent = moves;
+            winMessage.style.display = 'none';
+            board.classList.remove('solved');
+
+            // Crear orden del 0 al 8 y mezclar asegurándonos de que no salga ya resuelto
+            order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            do {
+                order.sort(() => Math.random() - 0.5);
+            } while (order.every((val, i) => val === i));
+
+            renderBoard();
+        }
+
+        function renderBoard() {
+            board.innerHTML = '';
+
+            order.forEach((pieceNumber, currentIndex) => {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                if (selectedIndex === currentIndex) {
+                    piece.classList.add('selected');
+                }
+
+                // Calcular qué trozo de la foto le toca a cada pieza (fila y columna de 0 a 2)
+                const row = Math.floor(pieceNumber / 3);
+                const col = pieceNumber % 3;
+
+                piece.style.backgroundImage = `url('${PHOTO_SRC}')`;
+                piece.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+
+                piece.addEventListener('click', () => handlePieceClick(currentIndex));
+                board.appendChild(piece);
+            });
+        }
+
+        function handlePieceClick(index) {
+            if (isSolved) return;
+
+            if (selectedIndex === null) {
+                selectedIndex = index;
+                renderBoard();
+            } else if (selectedIndex === index) {
+                selectedIndex = null;
+                renderBoard();
+            } else {
+                // Intercambiar las dos piezas
+                [order[selectedIndex], order[index]] = [order[index], order[selectedIndex]];
+                selectedIndex = null;
+                moves++;
+                movesEl.textContent = moves;
+                renderBoard();
+                checkWin();
+            }
+        }
+
+        function checkWin() {
+            const won = order.every((val, i) => val === i);
+            if (won) {
+                isSolved = true;
+                board.classList.add('solved');
+                setTimeout(() => {
+                    winMessage.style.display = 'block';
+                }, 400);
+            }
+        }
+
+        startGame();
+    </script>
+
+</body>
+</html>
