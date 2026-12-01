@@ -13,7 +13,7 @@
         <p class="landing-subtitle">Diciembre ha llegado</p>
         <h1 class="landing-title">Te espero dentro</h1>
         
-        <div class="main-door" onclick="enterCalendar()">
+        <div class="main-door" onclick="openPasswordModal()">
             <div class="door-label">Agus</div>
         </div>
 
@@ -32,7 +32,64 @@
         </div>
     </div>
 
+    <!-- MODAL CONTRASEÑA -->
+    <div class="modal-overlay" id="password-modal">
+        <div class="modal-box">
+            <h2>Acceso privado</h2>
+            <p>Introduce la contraseña para entrar al calendario</p>
+            <input type="password" id="password-input" class="password-input" placeholder="Contraseña...">
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closePasswordModal()">Cancelar</button>
+                <button class="btn-enter" onclick="checkPassword()">Entrar</button>
+            </div>
+            <div class="error-msg" id="error-msg"></div>
+        </div>
+    </div>
+
     <script>
+        // CAMBIA AQUÍ TU CONTRASEÑA
+        const PASSWORD_CORRECTA = "pinguino1407";
+
+        const modal = document.getElementById('password-modal');
+        const passwordInput = document.getElementById('password-input');
+        const errorMsg = document.getElementById('error-msg');
+
+        // Si ya metió la contraseña en esta sesión, entra directo al volver de un día
+        if (sessionStorage.getItem('calendario_desbloqueado') === 'true') {
+            document.getElementById('landing-view').style.display = 'none';
+            const calendar = document.getElementById('calendar-view');
+            calendar.style.display = 'block';
+            calendar.style.opacity = '1';
+        }
+
+        function openPasswordModal() {
+            modal.classList.add('active');
+            passwordInput.value = '';
+            errorMsg.textContent = '';
+            passwordInput.focus();
+        }
+
+        function closePasswordModal() {
+            modal.classList.remove('active');
+        }
+
+        function checkPassword() {
+            if (passwordInput.value === PASSWORD_CORRECTA) {
+                sessionStorage.setItem('calendario_desbloqueado', 'true');
+                closePasswordModal();
+                enterCalendar();
+            } else {
+                errorMsg.textContent = 'Contraseña incorrecta 🔒';
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        // Permitir pulsar Enter para entrar
+        passwordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+
         function enterCalendar() {
             const landing = document.getElementById('landing-view');
             const calendar = document.getElementById('calendar-view');
@@ -59,12 +116,12 @@
 
         const today = new Date();
         
-        //const currentMonth = today.getMonth() + 1; 
-        //const currentDay = today.getDate();
+        const currentMonth = today.getMonth() + 1; 
+        const currentDay = today.getDate();
 
         // Para hacer pruebas y ver las puertas abiertas sin esperar a diciembre, 
         // descomenta la siguiente línea y cambia el currentDay:
-         const currentMonth = 12; const currentDay = 24; 
+        //const currentMonth = 12; const currentDay = 24; 
 
         let normalDayCounter = 0; 
 
