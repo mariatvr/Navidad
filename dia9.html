@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 9 - Ahorcado</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 620px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        /* --- TARJETA DEL JUEGO --- */
+        .game-card {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            margin-bottom: 25px;
+        }
+
+        .attempts-info {
+            font-size: 0.9rem;
+            color: var(--door-gold);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* --- DIBUJO SVG DEL AHORCADO --- */
+        .hangman-svg {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 20px auto;
+            display: block;
+        }
+
+        .gallows {
+            stroke: rgba(255, 255, 255, 0.35);
+            stroke-width: 4;
+            stroke-linecap: round;
+            fill: none;
+        }
+
+        .body-part {
+            stroke: var(--door-gold);
+            stroke-width: 4;
+            stroke-linecap: round;
+            fill: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .body-part.show {
+            opacity: 1;
+        }
+
+        /* --- FRASE OCULTA --- */
+        .phrase-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px 20px;
+            margin-bottom: 28px;
+            padding: 10px 5px;
+        }
+
+        .word {
+            display: flex;
+            gap: 6px;
+        }
+
+        .letter-slot {
+            width: 26px;
+            height: 36px;
+            border-bottom: 2px solid var(--door-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        /* --- TECLADO --- */
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 7px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .key-btn {
+            width: 38px;
+            height: 42px;
+            background-color: rgba(255, 255, 255, 0.06);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .key-btn:hover:not(:disabled) {
+            background-color: rgba(139, 125, 86, 0.3);
+            border-color: var(--door-gold);
+            transform: translateY(-2px);
+        }
+
+        .key-btn.correct {
+            background-color: #2e7d32;
+            border-color: #4caf50;
+            color: white;
+        }
+
+        .key-btn.wrong {
+            background-color: rgba(155, 44, 44, 0.35);
+            border-color: rgba(229, 62, 62, 0.4);
+            color: #888;
+        }
+
+        .key-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* --- MENSAJE FINAL (GANAR / PERDER) --- */
+        .result-box {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--door-gold);
+            background-color: rgba(139, 125, 86, 0.12);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-box h2 {
+            color: var(--door-gold);
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .result-box p {
+            color: #e6e6e6;
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .retry-btn {
+            background-color: transparent;
+            color: var(--door-gold);
+            border: 1px solid var(--door-gold);
+            padding: 8px 22px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .retry-btn:hover {
+            background-color: var(--door-gold);
+            color: #0b0e14;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 480px) {
+            .letter-slot {
+                width: 22px;
+                height: 32px;
+                font-size: 1.15rem;
+            }
+            .key-btn {
+                width: 32px;
+                height: 38px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 9</h1>
+        <p class="subtitle">Adivina la frase secreta antes de quedarte sin intentos 💌</p>
+
+        <div class="game-card">
+            <div class="attempts-info">Intentos restantes: <span id="attempts-left">6</span></div>
+
+            <!-- DIBUJO DEL AHORCADO -->
+            <svg class="hangman-svg" viewBox="0 0 160 160">
+                <!-- Estructura fija -->
+                <line class="gallows" x1="20" y1="150" x2="100" y2="150" />
+                <line class="gallows" x1="50" y1="150" x2="50" y2="20" />
+                <line class="gallows" x1="50" y1="20" x2="115" y2="20" />
+                <line class="gallows" x1="115" y1="20" x2="115" y2="38" />
+
+                <!-- 6 partes del cuerpo -->
+                <circle class="body-part" id="part-0" cx="115" cy="52" r="14" />
+                <line class="body-part" id="part-1" x1="115" y1="66" x2="115" y2="108" />
+                <line class="body-part" id="part-2" x1="115" y1="76" x2="95" y2="95" />
+                <line class="body-part" id="part-3" x1="115" y1="76" x2="135" y2="95" />
+                <line class="body-part" id="part-4" x1="115" y1="108" x2="97" y2="134" />
+                <line class="body-part" id="part-5" x1="115" y1="108" x2="133" y2="134" />
+            </svg>
+
+            <!-- FRASE -->
+            <div class="phrase-container" id="phrase-container"></div>
+
+            <!-- TECLADO -->
+            <div class="keyboard" id="keyboard"></div>
+
+            <!-- RESULTADO -->
+            <div class="result-box" id="result-box">
+                <h2 id="result-title"></h2>
+                <p id="result-text"></p>
+                <button class="retry-btn" onclick="startGame()">Jugar otra vez</button>
+            </div>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        const SECRET_PHRASE = "TE QUERO MUCHO CON TODO MI CORA";
+        const ALPHABET = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+        const MAX_ERRORS = 6;
+
+        let guessedLetters = [];
+        let errors = 0;
+        let gameOver = false;
+
+        const phraseContainer = document.getElementById('phrase-container');
+        const keyboardEl = document.getElementById('keyboard');
+        const attemptsLeftEl = document.getElementById('attempts-left');
+        const resultBox = document.getElementById('result-box');
+        const resultTitle = document.getElementById('result-title');
+        const resultText = document.getElementById('result-text');
+
+        function startGame() {
+            guessedLetters = [];
+            errors = 0;
+            gameOver = false;
+            attemptsLeftEl.textContent = MAX_ERRORS;
+            resultBox.style.display = 'none';
+
+            // Ocultar todas las partes del muñeco
+            for (let i = 0; i < MAX_ERRORS; i++) {
+                document.getElementById(`part-${i}`).classList.remove('show');
+            }
+
+            renderPhrase();
+            renderKeyboard();
+        }
+
+        function renderPhrase() {
+            phraseContainer.innerHTML = '';
+            const words = SECRET_PHRASE.split(' ');
+
+            words.forEach(word => {
+                const wordDiv = document.createElement('div');
+                wordDiv.className = 'word';
+
+                word.split('').forEach(char => {
+                    const slot = document.createElement('div');
+                    slot.className = 'letter-slot';
+                    slot.textContent = guessedLetters.includes(char) ? char : '';
+                    wordDiv.appendChild(slot);
+                });
+
+                phraseContainer.appendChild(wordDiv);
+            });
+        }
+
+        function renderKeyboard() {
+            keyboardEl.innerHTML = '';
+            ALPHABET.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = 'key-btn';
+                btn.textContent = letter;
+                btn.id = `key-${letter}`;
+                btn.onclick = () => handleGuess(letter);
+                keyboardEl.appendChild(btn);
+            });
+        }
+
+        function handleGuess(letter) {
+            if (gameOver || guessedLetters.includes(letter)) return;
+
+            guessedLetters.push(letter);
+            const btn = document.getElementById(`key-${letter}`);
+            if (btn) btn.disabled = true;
+
+            if (SECRET_PHRASE.includes(letter)) {
+                if (btn) btn.classList.add('correct');
+                renderPhrase();
+                checkWin();
+            } else {
+                if (btn) btn.classList.add('wrong');
+                document.getElementById(`part-${errors}`).classList.add('show');
+                errors++;
+                attemptsLeftEl.textContent = MAX_ERRORS - errors;
+                checkLose();
+            }
+        }
+
+        function checkWin() {
+            const uniqueLetters = [...new Set(SECRET_PHRASE.replace(/ /g, '').split(''))];
+            const won = uniqueLetters.every(l => guessedLetters.includes(l));
+
+            if (won) {
+                gameOver = true;
+                disableAllKeys();
+                resultTitle.textContent = "❤️ ¡Acertaste! ❤️";
+                resultText.textContent = "Que nunca se te olvide que te quero mucho con todo mi cora.";
+                resultBox.style.display = 'block';
+            }
+        }
+
+        function checkLose() {
+            if (errors >= MAX_ERRORS) {
+                gameOver = true;
+                disableAllKeys();
+                resultTitle.textContent = "😅 ¡Oh, casi!";
+                resultText.textContent = "Te quedaste sin intentos, pero tienes pista fácil: es algo que te digo para decirte te quiero. ¡Prueba otra vez!";
+                resultBox.style.display = 'block';
+            }
+        }
+
+        function disableAllKeys() {
+            document.querySelectorAll('.key-btn').forEach(b => b.disabled = true);
+        }
+
+        // Permitir jugar también con el teclado físico del PC
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            if (ALPHABET.includes(key)) {
+                handleGuess(key);
+            }
+        });
+
+        startGame();
+    </script>
+
+</body>
+</html>

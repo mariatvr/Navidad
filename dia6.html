@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 6 - Nuestro domingo</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #c0c0c0;
+            margin-bottom: 35px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* --- LÍNEA TEMPORAL --- */
+        .timeline {
+            position: relative;
+            text-align: left;
+            margin-bottom: 35px;
+            padding-left: 30px;
+        }
+
+        /* Línea vertical dorada */
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--door-gold), rgba(139, 125, 86, 0.2));
+        }
+
+        .timeline-item {
+            position: relative;
+            background-color: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.3s ease, opacity 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(4px);
+            border-color: rgba(139, 125, 86, 0.5);
+        }
+
+        /* Punto dorado en la línea */
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -27px;
+            top: 24px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+            border: 3px solid var(--door-gold);
+            transition: background-color 0.3s ease;
+        }
+
+        /* Estado tachado/completado al hacer clic */
+        .timeline-item.done {
+            opacity: 0.65;
+            border-color: var(--door-gold);
+        }
+
+        .timeline-item.done::before {
+            background-color: var(--door-gold);
+        }
+
+        .timeline-item.done .step-title {
+            text-decoration: line-through;
+            color: var(--door-gold);
+        }
+
+        .step-time {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--door-gold);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .step-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #ffffff;
+        }
+
+        .step-desc {
+            font-size: 0.95rem;
+            color: #b5b5b5;
+            line-height: 1.45;
+        }
+
+        .closing-note {
+            background-color: rgba(139, 125, 86, 0.1);
+            border: 1px solid rgba(139, 125, 86, 0.35);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 30px;
+            font-style: italic;
+            color: #e6e6e6;
+            line-height: 1.5;
+            font-size: 0.98rem;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 6</h1>
+        <p class="subtitle">
+            Nuestro último domingo juntas antes de tu viaje. Hoy no se improvisa: aquí tienes nuestro planning para exprimir el día al máximo ✨
+        </p>
+
+        <div class="timeline">
+            <div class="timeline-item" onclick="this.classList.toggle('done')">
+                <div class="step-time">10:00 · Mañana</div>
+                <div class="step-title">☕ Despertar sin prisas</div>
+                <p class="step-desc">Nos levantamos a las 10, desayunamos tranquilas y nos vestimos para empezar el día.</p>
+            </div>
+
+            <div class="timeline-item" onclick="this.classList.toggle('done')">
+                <div class="step-time">Media mañana</div>
+                <div class="step-title">🐾 Paseo por la sierra</div>
+                <p class="step-desc">Sacamos a las perritas a pasear un ratito por la sierra para que disfruten y respirar aire fresco.</p>
+            </div>
+
+            <div class="timeline-item" onclick="this.classList.toggle('done')">
+                <div class="step-time">Mediodía</div>
+                <div class="step-title">🍽️ Comida en casa</div>
+                <p class="step-desc">Volvemos a casa a comer juntas y recargar pilas para la tarde.</p>
+            </div>
+
+            <div class="timeline-item" onclick="this.classList.toggle('done')">
+                <div class="step-time">😴 Siestita juntas</div>
+                <div class="step-title">Siestita para reponer fuerzas</div>
+                <p class="step-desc">Una siestita pero no muy larga que nos conocemos.</p>
+            </div>
+
+            <div class="timeline-item" onclick="this.classList.toggle('done')">
+                <div class="step-time">Tarde</div>
+                <div class="step-title">🎄 Tarde en Alicante</div>
+                <p class="step-desc">Nos vamos a Alicante a dar una vuelta por el centro comercial, ver las luces de Navidad y pasar la tarde juntas.</p>
+            </div>
+
+            <div class="timeline-item" onclick="this.classList.toggle('done')">
+                <div class="step-time">Noche</div>
+                <div class="step-title">🌙 A dormir juntas</div>
+                <p class="step-desc">El mejor final posible para el domingo: valorant y después nos apachuchurramos juntitas.</p>
+            </div>
+        </div>
+
+        <div class="closing-note">
+            "Casi dos meses se van a hacer largos y te voy a echar mucho de menos, así que hoy toca guardar todos los recuerdos posibles y que pasemos tiempo de Navidad juntas. ¡Te re amooo!"
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+</body>
+</html>

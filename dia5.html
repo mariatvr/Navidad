@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 5 - Memory</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .stats {
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: var(--door-gold);
+            letter-spacing: 1px;
+        }
+
+        /* --- TABLERO 4x3 --- */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+
+        /* --- CARTAS CON GIRO 3D --- */
+        .card {
+            aspect-ratio: 1 / 1;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        /* Parte trasera (boca abajo) */
+        .card-back {
+            background-color: var(--card-bg);
+            border: 2px solid var(--door-gold);
+            font-size: 1.8rem;
+            color: var(--door-gold);
+        }
+
+        .card-back:hover {
+            background-color: #1f2633;
+        }
+
+        /* Parte delantera (la foto) */
+        .card-front {
+            transform: rotateY(180deg);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background-color: #000;
+        }
+
+        .card-front img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card.matched .card-front {
+            border-color: var(--door-gold);
+            box-shadow: 0 0 15px rgba(139, 125, 86, 0.6);
+        }
+
+        /* --- MENSAJE FINAL --- */
+        .win-message {
+            display: none;
+            background-color: var(--card-bg);
+            border: 1px solid var(--door-gold);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .win-message h2 {
+            color: var(--door-gold);
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .win-message p {
+            color: #e0e0e0;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .retry-btn {
+            background-color: transparent;
+            color: var(--door-gold);
+            border: 1px solid var(--door-gold);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .retry-btn:hover {
+            background-color: var(--door-gold);
+            color: #0b0e14;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+
+        /* Ajuste para móviles pequeños */
+        @media (max-width: 450px) {
+            .memory-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 5</h1>
+        <p class="subtitle">Encuentra todas las parejas de nuestras fotos 📸</p>
+
+        <div class="stats">Intentos: <span id="moves">0</span></div>
+
+        <!-- TABLERO -->
+        <div class="memory-grid" id="memory-grid"></div>
+
+        <!-- MENSAJE AL GANAR -->
+        <div class="win-message" id="win-message">
+            <h2>✨ ¡Lo conseguiste! ✨</h2>
+            <p>
+                <!-- AQUÍ PUEDES CAMBIAR EL MENSAJE FINAL -->
+                Me encanta lo bien que nos vemos juntas ¡Te quero muchooo muchoooo!
+            </p>
+            <button class="retry-btn" onclick="startGame()">Jugar otra vez</button>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        // PON AQUÍ LOS NOMBRES DE VUESTRAS 6 FOTOS
+        const photos = [
+            'foto1.jpeg',
+            'foto2.jpeg',
+            'foto3.jpeg',
+            'foto4.jpeg',
+            'foto5.jpeg',
+            'foto6.jpeg'
+        ];
+
+        const grid = document.getElementById('memory-grid');
+        const movesEl = document.getElementById('moves');
+        const winMessage = document.getElementById('win-message');
+
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let moves = 0;
+        let matchedPairs = 0;
+
+        function startGame() {
+            grid.innerHTML = '';
+            winMessage.style.display = 'none';
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+            moves = 0;
+            matchedPairs = 0;
+            movesEl.textContent = moves;
+
+            // Duplicar las 6 fotos para tener 12 cartas y barajarlas
+            const deck = [...photos, ...photos].sort(() => Math.random() - 0.5);
+
+            deck.forEach(photoSrc => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.photo = photoSrc;
+
+                card.innerHTML = `
+                    <div class="card-face card-back">✦</div>
+                    <div class="card-face card-front">
+                        <img src="${photoSrc}" alt="Recuerdo">
+                    </div>
+                `;
+
+                card.addEventListener('click', () => flipCard(card));
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (lockBoard) return;
+            if (card === firstCard || card.classList.contains('matched')) return;
+
+            card.classList.add('flipped');
+
+            if (!firstCard) {
+                firstCard = card;
+                return;
+            }
+
+            secondCard = card;
+            moves++;
+            movesEl.textContent = moves;
+            checkMatch();
+        }
+
+        function checkMatch() {
+            const isMatch = firstCard.dataset.photo === secondCard.dataset.photo;
+
+            if (isMatch) {
+                firstCard.classList.add('matched');
+                secondCard.classList.add('matched');
+                matchedPairs++;
+                resetTurn();
+
+                if (matchedPairs === photos.length) {
+                    setTimeout(() => {
+                        winMessage.style.display = 'block';
+                    }, 500);
+                }
+            } else {
+                lockBoard = true;
+                setTimeout(() => {
+                    firstCard.classList.remove('flipped');
+                    secondCard.classList.remove('flipped');
+                    resetTurn();
+                }, 850);
+            }
+        }
+
+        function resetTurn() {
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+        }
+
+        startGame();
+    </script>
+
+</body>
+</html>

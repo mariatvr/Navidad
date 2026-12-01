@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 4 - Rasca y Gana</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        /* --- TARJETA RASCA Y GANA --- */
+        .scratch-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 250px;
+            margin: 0 auto 30px auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--door-gold);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Contenido oculto debajo del rasca */
+        .prize-content {
+            width: 100%;
+            height: 100%;
+            background-color: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            border: 2px dashed rgba(139, 125, 86, 0.4);
+            border-radius: 14px;
+        }
+
+        .voucher-tag {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--door-gold);
+            margin-bottom: 10px;
+        }
+
+        .voucher-title {
+            font-size: 1.7rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .voucher-desc {
+            font-size: 0.98rem;
+            line-height: 1.5;
+            color: #d0d0d0;
+        }
+
+        /* Capa que se rasca */
+        #scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none; /* Evita que la pantalla haga scroll al rascar en móvil */
+            transition: opacity 0.6s ease;
+        }
+
+        .revealed-msg {
+            min-height: 28px;
+            margin-bottom: 25px;
+            color: var(--door-gold);
+            font-size: 1rem;
+            font-style: italic;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .revealed-msg.show {
+            opacity: 1;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 4</h1>
+        <p class="subtitle">Rasca la tarjeta dorada para descubrir tu regalo de hoy ✨</p>
+
+        <div class="scratch-wrapper" id="scratch-wrapper">
+            <!-- EL VALE OCULTO -->
+            <div class="prize-content">
+                <div class="voucher-tag">✦ Vale por ✦</div>
+                <div class="voucher-title">🍽️ Una cena a tu elección</div>
+                <p class="voucher-desc">
+                    Tú eliges dónde y qué cenamos: podemos ir al sitio que te apetezca o pedirlo para comer en casa viendo una peli.
+                </p>
+            </div>
+
+            <!-- CAPA DORADA PARA RASCAR -->
+            <canvas id="scratch-canvas"></canvas>
+        </div>
+
+        <p class="revealed-msg" id="revealed-msg">¡Canjeable cuando tú quieras! ❤️</p>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('scratch-wrapper');
+        const revealedMsg = document.getElementById('revealed-msg');
+
+        let isDrawing = false;
+        let isRevealed = false;
+
+        function initCanvas() {
+            canvas.width = wrapper.offsetWidth;
+            canvas.height = wrapper.offsetHeight;
+
+            // Fondo dorado metálico
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#a69668');
+            gradient.addColorStop(0.5, '#cbb985');
+            gradient.addColorStop(1, '#8b7d56');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Texto encima de la capa dorada
+            ctx.fillStyle = '#2c2516';
+            ctx.font = 'bold 22px Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('RASCA AQUÍ ✨', canvas.width / 2, canvas.height / 2);
+        }
+
+        function getPosition(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function scratch(e) {
+            if (!isDrawing || isRevealed) return;
+            const pos = getPosition(e);
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 26, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function checkScratchedPercentage() {
+            if (isRevealed) return;
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+            let transparentPixels = 0;
+            const totalPixels = pixels.length / 4;
+
+            // Revisamos el canal alpha (cada 4 valores)
+            for (let i = 3; i < pixels.length; i += 4) {
+                if (pixels[i] === 0) {
+                    transparentPixels++;
+                }
+            }
+
+            const percent = (transparentPixels / totalPixels) * 100;
+
+            // Si ha rascado más del 45%, limpiamos el resto automáticamente
+            if (percent > 45) {
+                isRevealed = true;
+                canvas.style.opacity = '0';
+                canvas.style.pointerEvents = 'none';
+                revealedMsg.classList.add('show');
+            }
+        }
+
+        // Eventos de ratón
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            scratch(e);
+        });
+        canvas.addEventListener('mousemove', scratch);
+        window.addEventListener('mouseup', () => {
+            if (isDrawing) {
+                isDrawing = false;
+                checkScratchedPercentage();
+            }
+        });
+
+        // Eventos táctiles (móvil)
+        canvas.addEventListener('touchstart', (e) => {
+            isDrawing = true;
+            scratch(e);
+        });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            scratch(e);
+        }, { passive: false });
+        window.addEventListener('touchend', () => {
+            if (isDrawing) {
+                isDrawing = false;
+                checkScratchedPercentage();
+            }
+        });
+
+        initCanvas();
+    </script>
+
+</body>
+</html>
