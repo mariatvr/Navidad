@@ -124,38 +124,42 @@
         }
 
         /* Parte trasera (el secreto) */
+        /* Parte trasera (el secreto) */
         .flip-card-back {
             background-color: var(--card-bg);
             border: 2px solid var(--door-gold);
             transform: rotateY(180deg);
-            padding: 25px 20px;
+            padding: 22px 18px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
+            overflow-y: auto;
         }
 
         .back-date {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             text-transform: uppercase;
             letter-spacing: 2px;
             color: var(--door-gold);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             font-weight: bold;
+            flex-shrink: 0;
         }
 
         .back-title {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-family: serif;
             font-style: italic;
             color: #ffffff;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
         }
 
         .back-text {
-            font-size: 0.95rem;
-            line-height: 1.55;
+            font-size: 0.92rem;
+            line-height: 1.5;
             color: #d8d8d8;
         }
 
@@ -177,11 +181,27 @@
         }
 
         /* En móvil se ponen una debajo de otra */
+        /* En móvil se ponen una debajo de otra con más altura para textos largos */
         @media (max-width: 550px) {
             .cards-grid {
                 grid-template-columns: 1fr;
-                max-width: 320px;
+                max-width: 330px;
                 margin: 0 auto 35px auto;
+            }
+
+            .flip-card {
+                aspect-ratio: 3 / 4;
+                min-height: 390px;
+            }
+
+            .flip-card-back {
+                justify-content: flex-start;
+                padding: 24px 18px;
+            }
+
+            .back-text {
+                font-size: 0.88rem;
+                line-height: 1.45;
             }
         }
     </style>
