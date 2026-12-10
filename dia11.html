@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 11 - ¿Quién es más probable que...?</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #c0c0c0;
+            margin-bottom: 30px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* --- PREGUNTAS --- */
+        .questions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 35px;
+            text-align: left;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 22px 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: rgba(139, 125, 86, 0.4);
+        }
+
+        .question-number {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--door-gold);
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        .options-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background-color: rgba(139, 125, 86, 0.25);
+            border-color: var(--door-gold);
+            transform: translateY(-2px);
+        }
+
+        /* Estado tras responder */
+        .opt-btn.selected-marta {
+            background-color: rgba(104, 53, 52, 0.6);
+            border-color: #a85352;
+        }
+
+        .opt-btn.selected-yo {
+            background-color: rgba(139, 125, 86, 0.4);
+            border-color: var(--door-gold);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        /* --- RESPUESTA SECRETA REVELADA --- */
+        .reveal-box {
+            display: none;
+            margin-top: 15px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid var(--door-gold);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #e0e0e0;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .reveal-box span {
+            color: var(--door-gold);
+            font-weight: bold;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 11</h1>
+        <p class="subtitle">
+            ¿Quién es más probable que...? Vota en cada una y descubre cuál era mi respuesta secreta ✨
+        </p>
+
+        <div class="questions-container" id="questions-container">
+            <!-- Las preguntas se inyectan por JavaScript -->
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                text: "¿Quién es más probable que deje la habitación desordenada?",
+                answer: "Las dos",
+                comment: "Las dos peeeeeero tú más porque yo trato de mantenerla dentro del desorden, tú directamente te la pela y acumulas más aún AAJAJAJAJA"
+            },
+            {
+                id: 2,
+                text: "¿Quién es más probable que se quede dormida viendo una película en el sofá a los 10 minutos?",
+                answer: "Yo vaya que sí",
+                comment: "Es que me coge sueñito y encima contigo que estoy súper agustito mi chiquita, no puedo me apachucho."
+            },
+            {
+                id: 3,
+                text: "¿Quién es más probable que monte un drama exagerado si pierde una partida en el Valorant?",
+                answer: "Yo sin duda porque me vuelvo loca chillando y me cago en las estampas de todo", 
+                comment: "Tú también te enojas pero la que le da vueltas y no para soy yo sin duda AJAJJAAJ Eso sí la culpa siempre de los pelmas que nos tocan y los smurf."
+            },
+            {
+                id: 4,
+                text: "¿Quién es más probable que duerma 24 horas seguidas?",
+                answer: "Tú sin duda",
+                comment: "Creo que aún no lo has hecho pero serías totalmente capaz vamos, me da algo."
+            },
+            {
+                id: 5,
+                text: "¿Quién es más probable que se levante de mala ostia ya nada más empezar el día?",
+                answer: "Tú sin duda ",
+                comment: "Más de una vez te has levantado ya con la pierna izquierda, y peor aún si has soñado algo que no te gusta SJJAAJAJ"
+            }
+        ];
+
+        const container = document.getElementById('questions-container');
+
+        function renderQuestions() {
+            container.innerHTML = '';
+            questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `card-${q.id}`;
+
+                card.innerHTML = `
+                    <div class="question-number">Pregunta 0${index + 1}</div>
+                    <div class="question-text">${q.text}</div>
+                    <div class="options-row">
+                        <button class="opt-btn" onclick="checkAnswer(${q.id}, 'Agus', this)">Agus</button>
+                        <button class="opt-btn" onclick="checkAnswer(${q.id}, 'Yo', this)">Yo</button>
+                        <button class="opt-btn" onclick="checkAnswer(${q.id}, 'Las dos', this)">Las dos</button>
+                    </div>
+                    <div class="reveal-box" id="reveal-${q.id}">
+                        Mi respuesta: <span id="answer-text-${q.id}"></span><br>
+                        <span id="comment-text-${q.id}" style="color: #b0b0b0; font-size: 0.9rem;"></span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkAnswer(id, chosen, buttonElement) {
+            const card = document.getElementById(`card-${id}`);
+            const buttons = card.querySelectorAll('.opt-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            buttonElement.classList.add(chosen === 'Agus' ? 'selected-agus' : 'selected-yo');
+
+            const qData = questions.find(item => item.id === id);
+            document.getElementById(`answer-text-${id}`).textContent = qData.answer;
+            document.getElementById(`comment-text-${id}`).textContent = qData.comment;
+            
+            const revealBox = document.getElementById(`reveal-${id}`);
+            revealBox.style.display = 'block';
+        }
+
+        renderQuestions();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 12 - Ruleta de planes</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        /* --- CONTENEDOR DE LA RULETA SVG --- */
+        .wheel-wrapper {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 25px auto;
+        }
+
+        /* Indicador superior (flecha) */
+        .wheel-pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 24px solid var(--door-gold);
+            z-index: 10;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--door-gold);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            transition: transform 4s cubic-bezier(0.15, 0.9, 0.2, 1);
+        }
+
+        .wheel svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg); /* Para que el primer sector empiece arriba */
+        }
+
+        /* Centro de la ruleta */
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px;
+            height: 54px;
+            background-color: var(--card-bg);
+            border: 3px solid var(--door-gold);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* --- BOTÓN DE GIRAR --- */
+        .spin-btn {
+            background-color: var(--door-gold);
+            color: #0b0e14;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(139, 125, 86, 0.4);
+            transition: all 0.2s ease;
+            margin-bottom: 20px;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background-color: #9d8e63;
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* --- RESULTADO --- */
+        .result-box {
+            display: none;
+            background-color: var(--card-bg);
+            border: 1px solid var(--door-gold);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-box h2 {
+            color: var(--door-gold);
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .result-box p {
+            color: #e0e0e0;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 12</h1>
+        <p class="subtitle">Gira la ruleta para descubrir el primer plan garantizado para cuando vuelvas, planes chill obvio no te asustes 🎡 Ya que volverás cansadita, ya vemos cuando lo hacemos los siguientes días tranquilamente. Pregúntame si quieres saber cuáles son todos los planes que hay en la ruleta.</p>
+
+        <!-- RULETA -->
+        <div class="wheel-wrapper">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="wheel">
+                <!-- Gráficos limpios con SVG para que no fallen los textos -->
+                <svg viewBox="0 0 100 100">
+                    <!-- 6 sectores calculados por coordenadas SVG -->
+                    <path d="M50,50 L50,0 A50,50 0 0,1 93.3,25 Z" fill="#683534" />
+                    <path d="M50,50 L93.3,25 A50,50 0 0,1 93.3,75 Z" fill="#2b3648" />
+                    <path d="M50,50 L93.3,75 A50,50 0 0,1 50,100 Z" fill="#8b7d56" />
+                    <path d="M50,50 L50,100 A50,50 0 0,1 6.7,75 Z" fill="#4a2827" />
+                    <path d="M50,50 L6.7,75 A50,50 0 0,1 6.7,25 Z" fill="#1a2332" />
+                    <path d="M50,50 L6.7,25 A50,50 0 0,1 50,0 Z" fill="#61573c" />
+                </svg>
+            </div>
+            <div class="wheel-center">❤️</div>
+        </div>
+
+        <button class="spin-btn" id="spin-btn" onclick="spinWheel()">¡Girar ruleta!</button>
+
+        <!-- CAJA DE RESULTADO -->
+        <div class="result-box" id="result-box">
+            <h2 id="result-title"></h2>
+            <p id="result-text"></p>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        const plans = [
+            { title: "Tarde de arcilla", desc: "Hacer manualidades con arcilla que aún nos queda pendiente :)" },
+            { title: "Maratón de pelis y manta", desc: "Tarde entera en el sofá con maratón de pelis o serie y chuches y chocolate." },
+            { title: "Partida de Valorant", desc: "Tarde de vicio juntas al Valorant sin que nadie nos moleste." },
+            { title: "Tarde de pintar", desc: "Seguir pintando dibujitos que nos relaja" },
+            { title: "Sesión de spa en casa", desc: "Masajitos y mascarillitas y a poder ser un día que tengamos casa libre y así un bañito en la bañera jeje" },
+            { title: "Cena o comida sorpresa cocinada por mí", desc: "Te preparo el plato que prefieras nada más llegar, aunque no me lo pongas difícil que no soy master chef." }
+        ];
+
+        let currentRotation = 0;
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        const resultBox = document.getElementById('result-box');
+        const resultTitle = document.getElementById('result-title');
+        const resultText = document.getElementById('result-text');
+
+        function spinWheel() {
+            spinBtn.disabled = true;
+            resultBox.style.display = 'none';
+
+            const winningIndex = Math.floor(Math.random() * plans.length);
+            const degreesPerSlice = 360 / plans.length;
+            
+            const extraSpins = 360 * 5;
+            const targetDegree = extraSpins + (360 - (winningIndex * degreesPerSlice)) - (degreesPerSlice / 2);
+
+            currentRotation += targetDegree - (currentRotation % 360);
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const plan = plans[winningIndex];
+                resultTitle.textContent = `✨ ¡Ha tocado: ${plan.title}! ✨`;
+                resultText.textContent = `${plan.desc} ¡Queda oficialmente prometido para cuando vuelvas!`;
+                resultBox.style.display = 'block';
+                spinBtn.disabled = false;
+            }, 4000);
+        }
+    </script>
+
+</body>
+</html>
