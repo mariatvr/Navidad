@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 13 - Abre cuando...</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 620px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #c0c0c0;
+            margin-bottom: 28px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* --- BOTONES DE "ABRE CUANDO..." --- */
+        .boxes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .open-when-btn {
+            background-color: var(--card-bg);
+            border: 1.5px solid rgba(139, 125, 86, 0.45);
+            border-radius: 14px;
+            padding: 20px 16px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease, border-color 0.25s ease, background-color 0.25s ease;
+        }
+
+        .open-when-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--door-gold);
+            background-color: rgba(139, 125, 86, 0.12);
+        }
+
+        .open-when-btn.active {
+            border-color: var(--door-gold);
+            background-color: rgba(104, 53, 52, 0.28);
+            box-shadow: 0 0 20px rgba(139, 125, 86, 0.25);
+        }
+
+        .open-when-btn.opened::after {
+            content: "✓ Leído";
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--door-gold);
+            margin-top: 2px;
+        }
+
+        .box-icon {
+            font-size: 1.6rem;
+        }
+
+        .box-label {
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        /* --- TARJETA DE MENSAJE --- */
+        .note-card {
+            display: none;
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--door-gold);
+            border-radius: 14px;
+            padding: 24px 22px;
+            margin-bottom: 30px;
+            text-align: left;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.45s ease;
+        }
+
+        .note-card.visible {
+            display: block;
+        }
+
+        .note-tag {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--door-gold);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .note-heading {
+            font-family: serif;
+            font-style: italic;
+            font-size: 1.45rem;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .note-body {
+            color: #e2e2e2;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* --- SOPA DE LETRAS --- */
+        .wordsearch-wrapper {
+            display: none;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(139, 125, 86, 0.3);
+            text-align: center;
+        }
+
+        .wordsearch-wrapper.active {
+            display: block;
+        }
+
+        .wordsearch-help {
+            font-size: 0.88rem;
+            color: #c5c5c5;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .word-chip {
+            font-size: 0.78rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(139, 125, 86, 0.4);
+            color: #f0f0f0;
+            transition: all 0.25s ease;
+        }
+
+        .word-chip.found {
+            background-color: rgba(139, 125, 86, 0.25);
+            border-color: var(--door-gold);
+            color: var(--door-gold);
+            text-decoration: line-through;
+        }
+
+        .ws-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            max-width: 340px;
+            margin: 0 auto 14px auto;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .ws-cell {
+            aspect-ratio: 1 / 1;
+            background-color: rgba(11, 14, 20, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+        }
+
+        .ws-cell.selecting {
+            background-color: rgba(139, 125, 86, 0.45);
+            border-color: var(--door-gold);
+            transform: scale(0.95);
+        }
+
+        .ws-cell.found {
+            background-color: rgba(104, 53, 52, 0.7);
+            border-color: var(--door-gold);
+            color: #fff3d1;
+        }
+
+        .ws-status {
+            font-size: 0.9rem;
+            color: var(--door-gold);
+            min-height: 22px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .ws-reset-btn {
+            background-color: transparent;
+            color: var(--door-gold);
+            border: 1px solid var(--door-gold);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .ws-reset-btn:hover {
+            background-color: var(--door-gold);
+            color: #0b0e14;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 520px) {
+            .boxes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ws-grid {
+                max-width: 300px;
+            }
+
+            .ws-cell {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 13</h1>
+        <p class="subtitle">
+            Cuatro pequeños sobres para cuando necesites un empujón ✨
+        </p>
+
+        <div class="boxes-grid" id="boxes-grid"></div>
+
+        <div class="note-card" id="note-card">
+            <div class="note-tag" id="note-tag"></div>
+            <h2 class="note-heading" id="note-heading"></h2>
+            <p class="note-body" id="note-body"></p>
+
+            <div class="wordsearch-wrapper" id="wordsearch-wrapper">
+                <p class="wordsearch-help">
+                    Arrastra o toca la primera y última letra de cada palabra escondida (en horizontal o vertical):
+                </p>
+                <div class="word-bank" id="word-bank"></div>
+                <div class="ws-grid" id="ws-grid"></div>
+                <div class="ws-status" id="ws-status">0 / 5 palabras encontradas</div>
+                <button type="button" class="ws-reset-btn" id="ws-reset-btn">Reiniciar sopa</button>
+            </div>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        // EDITA AQUÍ LOS MENSAJES DE CADA BOTÓN
+        const openWhenBoxes = [
+            {
+                id: 'miss-you',
+                icon: '💌',
+                buttonText: 'Abre cuando me eches de menos',
+                tag: 'Para cuando la distancia pese un poco',
+                heading: 'Estoy aquí mismo, a un mensaje de distancia',
+                message: 'Si estás leyendo esto porque me echas de menos, y quiero hacerte saber que yo te echo muchísimo más de menos. Extraño tus abrazos, tus besos y tu risa. Siempre que me extrañes escríbeme, siempre me gusta saber de ti. Las horas contigo se pasan volando y desde que no estás mis días son mucho más largos. No sabes cuánto te quiero y lo que estoy deseando que llegue el momento de volver a verte. abrazarte y besarte. Te pienso mucho cada dia y te quiero con locura. No olvides que siempre estoy aquí para ti, aunque no estemos juntas en este momento.'
+            },
+            {
+                id: 'bad-day',
+                icon: '🌤️',
+                buttonText: 'Abre cuando tengas un mal día',
+                tag: 'Para recargar pilas',
+                heading: 'No tienes que poder con todo hoy',
+                message: 'A veces el cansancio o cualquier tontería hacen que el día se tuerza. Si hoy no ha salido como querías, no pasa nada: descansa, date un capricho o dime que quieres y yo te lo consiento. Si quieres puedes contarme qué ha pasado, o si prefieres que te distraiga con algo absurdo, también me vale. Lo importante es que sepas que no estás sola y que mañana será un día mejor.'
+            },
+            {
+                id: 'cant-sleep',
+                icon: '🌙',
+                buttonText: 'Abre cuando no puedas dormir',
+                tag: 'Modo calma nocturna',
+                heading: 'Cierra los ojos y baja revoluciones',
+                message: 'Si dan las tantas y sigues dando vueltas, suelta el móvil un ratito, ponte cómoda y ponte una serie aburrida que seguro que así te coge sueño AJAJJAJ La musiquita para hacer noni sabes que siempre es la mejor opción.'
+            },
+            {
+                id: 'bored',
+                icon: '🎲',
+                buttonText: 'Abre cuando estés aburrida',
+                tag: 'Para romper el aburrimiento',
+                heading: '¿Hacemos una sopa de letras para matar el rato?',
+                message: 'Si quieres puedes hablarme y nos podemos jugar un chinchón o cualquier cosa o simplemente contarnos nuestros días. Igualmente como sé que te encantan las sopas de letras y jueguitos de ese tipo, te he dejado aquí una exprés con 5 palabras escondidas. ¡A ver cuánto tardas en sacarlas todas!'
+            }
+        ];
+
+        const gridEl = document.getElementById('boxes-grid');
+        const noteCardEl = document.getElementById('note-card');
+        const noteTagEl = document.getElementById('note-tag');
+        const noteHeadingEl = document.getElementById('note-heading');
+        const noteBodyEl = document.getElementById('note-body');
+        const wsWrapperEl = document.getElementById('wordsearch-wrapper');
+
+        function renderBoxes() {
+            gridEl.innerHTML = '';
+
+            openWhenBoxes.forEach((box) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'open-when-btn';
+                btn.dataset.id = box.id;
+                btn.innerHTML = `
+                    <span class="box-icon">${box.icon}</span>
+                    <span class="box-label">${box.buttonText}</span>
+                `;
+                btn.addEventListener('click', () => selectBox(box.id, btn));
+                gridEl.appendChild(btn);
+            });
+        }
+
+        function selectBox(id, btnElement) {
+            const boxData = openWhenBoxes.find((item) => item.id === id);
+            if (!boxData) return;
+
+            document.querySelectorAll('.open-when-btn').forEach((b) => {
+                b.classList.remove('active');
+            });
+
+            btnElement.classList.add('active', 'opened');
+
+            noteTagEl.textContent = boxData.tag;
+            noteHeadingEl.textContent = boxData.heading;
+            noteBodyEl.textContent = boxData.message;
+
+            if (id === 'bored') {
+                wsWrapperEl.classList.add('active');
+            } else {
+                wsWrapperEl.classList.remove('active');
+            }
+
+            noteCardEl.classList.remove('visible');
+            void noteCardEl.offsetWidth;
+            noteCardEl.classList.add('visible');
+        }
+
+        // --- LÓGICA DE LA SOPA DE LETRAS (8x8) ---
+        const WS_SIZE = 8;
+        const WS_WORDS = ['AGUS', 'VIAJE', 'MANTA', 'BESOS', 'SOFA'];
+        const ALPHABET = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+
+        const wsGridEl = document.getElementById('ws-grid');
+        const wordBankEl = document.getElementById('word-bank');
+        const wsStatusEl = document.getElementById('ws-status');
+        const wsResetBtn = document.getElementById('ws-reset-btn');
+
+        let wsBoard = [];
+        let placedWords = [];
+        let foundWords = new Set();
+        let foundCoords = new Set();
+        let startCell = null;
+        let currentSelection = [];
+        let isDragging = false;
+
+        function generateWordSearch() {
+            foundWords.clear();
+            foundCoords.clear();
+            startCell = null;
+            currentSelection = [];
+            isDragging = false;
+
+            const dirs = [
+                { dr: 0, dc: 1 },  // Horizontal derecha
+                { dr: 1, dc: 0 }   // Vertical abajo
+            ];
+
+            for (let attempt = 0; attempt < 80; attempt++) {
+                wsBoard = Array.from({ length: WS_SIZE }, () => Array(WS_SIZE).fill(''));
+                placedWords = [];
+                let allPlaced = true;
+
+                for (const word of WS_WORDS) {
+                    let placed = false;
+
+                    for (let tries = 0; tries < 100 && !placed; tries++) {
+                        const dir = dirs[Math.floor(Math.random() * dirs.length)];
+                        const maxRow = dir.dr === 1 ? WS_SIZE - word.length : WS_SIZE - 1;
+                        const maxCol = dir.dc === 1 ? WS_SIZE - word.length : WS_SIZE - 1;
+                        if (maxRow < 0 || maxCol < 0) continue;
+
+                        const startR = Math.floor(Math.random() * (maxRow + 1));
+                        const startC = Math.floor(Math.random() * (maxCol + 1));
+
+                        let canFit = true;
+                        const coords = [];
+
+                        for (let i = 0; i < word.length; i++) {
+                            const r = startR + dir.dr * i;
+                            const c = startC + dir.dc * i;
+                            const existing = wsBoard[r][c];
+                            if (existing !== '' && existing !== word[i]) {
+                                canFit = false;
+                                break;
+                            }
+                            coords.push(`${r},${c}`);
+                        }
+
+                        if (canFit) {
+                            for (let i = 0; i < word.length; i++) {
+                                const r = startR + dir.dr * i;
+                                const c = startC + dir.dc * i;
+                                wsBoard[r][c] = word[i];
+                            }
+                            placedWords.push({ word, coords });
+                            placed = true;
+                        }
+                    }
+
+                    if (!placed) {
+                        allPlaced = false;
+                        break;
+                    }
+                }
+
+                if (allPlaced) break;
+            }
+
+            for (let r = 0; r < WS_SIZE; r++) {
+                for (let c = 0; c < WS_SIZE; c++) {
+                    if (wsBoard[r][c] === '') {
+                        wsBoard[r][c] = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+                    }
+                }
+            }
+
+            renderWordBank();
+            renderWordSearchGrid();
+            updateWsStatus();
+        }
+
+        function renderWordBank() {
+            wordBankEl.innerHTML = '';
+            WS_WORDS.forEach((word) => {
+                const chip = document.createElement('span');
+                chip.className = 'word-chip';
+                chip.dataset.word = word;
+                chip.textContent = word;
+                wordBankEl.appendChild(chip);
+            });
+        }
+
+        function renderWordSearchGrid() {
+            wsGridEl.innerHTML = '';
+
+            for (let r = 0; r < WS_SIZE; r++) {
+                for (let c = 0; c < WS_SIZE; c++) {
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = 'ws-cell';
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+                    cell.textContent = wsBoard[r][c];
+                    wsGridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function getLineCoords(r1, c1, r2, c2) {
+            const dr = r2 - r1;
+            const dc = c2 - c1;
+
+            if (dr === 0) {
+                const step = dc >= 0 ? 1 : -1;
+                const coords = [];
+                for (let c = c1; step > 0 ? c <= c2 : c >= c2; c += step) {
+                    coords.push(`${r1},${c}`);
+                }
+                return coords;
+            }
+
+            if (dc === 0) {
+                const step = dr >= 0 ? 1 : -1;
+                const coords = [];
+                for (let r = r1; step > 0 ? r <= r2 : r >= r2; r += step) {
+                    coords.push(`${r},${c1}`);
+                }
+                return coords;
+            }
+
+            return [`${r1},${c1}`];
+        }
+
+        function paintSelection() {
+            const activeSet = new Set(currentSelection);
+            wsGridEl.querySelectorAll('.ws-cell').forEach((cell) => {
+                const key = `${cell.dataset.r},${cell.dataset.c}`;
+                cell.classList.toggle('selecting', activeSet.has(key));
+                cell.classList.toggle('found', foundCoords.has(key));
+            });
+        }
+
+        function finalizeSelection() {
+            if (!isDragging) return;
+            isDragging = false;
+
+            if (currentSelection.length > 0) {
+                const selectedString = currentSelection
+                    .map((key) => {
+                        const [r, c] = key.split(',').map(Number);
+                        return wsBoard[r][c];
+                    })
+                    .join('');
+
+                const reversedString = selectedString.split('').reverse().join('');
+                const match = placedWords.find(
+                    (item) =>
+                        !foundWords.has(item.word) &&
+                        (item.word === selectedString || item.word === reversedString) &&
+                        item.coords.length === currentSelection.length
+                );
+
+                if (match) {
+                    foundWords.add(match.word);
+                    match.coords.forEach((coord) => foundCoords.add(coord));
+                    const chip = wordBankEl.querySelector(`[data-word="${match.word}"]`);
+                    if (chip) chip.classList.add('found');
+                }
+            }
+
+            startCell = null;
+            currentSelection = [];
+            paintSelection();
+            updateWsStatus();
+        }
+
+        function updateWsStatus() {
+            if (foundWords.size === WS_WORDS.length) {
+                wsStatusEl.textContent = '✨ ¡Las 5 encontradas! Qué crack ✨';
+            } else {
+                wsStatusEl.textContent = `${foundWords.size} / ${WS_WORDS.length} palabras encontradas`;
+            }
+        }
+
+        wsGridEl.addEventListener('pointerdown', (e) => {
+            const cell = e.target.closest('.ws-cell');
+            if (!cell) return;
+            e.preventDefault();
+            wsGridEl.setPointerCapture(e.pointerId);
+            isDragging = true;
+            startCell = { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
+            currentSelection = [`${startCell.r},${startCell.c}`];
+            paintSelection();
+        });
+
+        wsGridEl.addEventListener('pointermove', (e) => {
+            if (!isDragging || !startCell) return;
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            const cell = target ? target.closest('.ws-cell') : null;
+            if (!cell) return;
+
+            const endR = Number(cell.dataset.r);
+            const endC = Number(cell.dataset.c);
+            currentSelection = getLineCoords(startCell.r, startCell.c, endR, endC);
+            paintSelection();
+        });
+
+        wsGridEl.addEventListener('pointerup', finalizeSelection);
+        wsGridEl.addEventListener('pointercancel', finalizeSelection);
+        wsResetBtn.addEventListener('click', generateWordSearch);
+
+        renderBoxes();
+        generateWordSearch();
+    </script>
+
+</body>
+</html>
