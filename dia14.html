@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 14 - Carta de aniversario</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+            --paper-bg: #1c222e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 6px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .anniversary-badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--door-gold);
+            border: 1px solid rgba(139, 125, 86, 0.45);
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            background-color: rgba(139, 125, 86, 0.08);
+        }
+
+        .subtitle {
+            color: #c0c0c0;
+            margin-bottom: 32px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* --- SOBRE INTERACTIVO --- */
+        .envelope-stage {
+            margin: 0 auto 32px auto;
+            max-width: 420px;
+        }
+
+        .envelope-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            outline: none;
+            display: block;
+            text-align: center;
+        }
+
+        .envelope-box {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 215px;
+            margin: 0 auto;
+            background: linear-gradient(160deg, #743b3a 0%, var(--door-red) 100%);
+            border: 1.5px solid var(--door-gold);
+            border-radius: 12px;
+            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.55);
+            overflow: visible;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .envelope-btn:hover .envelope-box {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Solapas inferiores y laterales */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-pocket::before {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 62%;
+            background: linear-gradient(180deg, #5b2e2d 0%, #482322 100%);
+            clip-path: polygon(0 100%, 50% 18%, 100% 100%);
+            border-top: 1px solid rgba(139, 125, 86, 0.35);
+        }
+
+        /* Solapa superior que se abre */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58%;
+            background: linear-gradient(180deg, #7e4140 0%, #5e2f2e 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .envelope-btn.open .envelope-flap {
+            transform: rotateX(175deg);
+            z-index: 1;
+        }
+
+        /* Sello dorado central */
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #b8a776, var(--door-gold));
+            color: #0b0e14;
+            font-weight: bold;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+            border: 2px solid rgba(255, 244, 204, 0.45);
+            z-index: 4;
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+
+        .envelope-btn.open .wax-seal {
+            transform: translate(-50%, -50%) scale(0.75);
+            opacity: 0;
+        }
+
+        .envelope-hint {
+            margin-top: 14px;
+            font-size: 0.88rem;
+            color: var(--door-gold);
+            letter-spacing: 0.5px;
+        }
+
+        /* --- CARTA DESPLEGADA --- */
+        .letter-card {
+            display: none;
+            background-color: var(--paper-bg);
+            border: 1.5px solid var(--door-gold);
+            border-radius: 16px;
+            padding: 28px 24px;
+            margin-bottom: 30px;
+            text-align: left;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+            animation: letterReveal 0.6s ease;
+        }
+
+        .letter-card.visible {
+            display: block;
+        }
+
+        @keyframes letterReveal {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .letter-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(139, 125, 86, 0.3);
+        }
+
+        .letter-date {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: var(--door-gold);
+            font-weight: bold;
+        }
+
+        .toggle-envelope-btn {
+            background: transparent;
+            color: #c8c8c8;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-envelope-btn:hover {
+            color: white;
+            border-color: var(--door-gold);
+        }
+
+        .letter-salutation {
+            font-family: serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        .letter-body p {
+            color: #e4e4e4;
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .letter-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .letter-sign {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(139, 125, 86, 0.2);
+            text-align: right;
+            font-family: serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            color: var(--door-gold);
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 520px) {
+            .letter-card {
+                padding: 22px 18px;
+            }
+
+            .letter-salutation {
+                font-size: 1.35rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="anniversary-badge">14 · Nuestro cumplemes</div>
+        <h1 class="title">Día 14</h1>
+        <p class="subtitle">
+            Toca el sobre dorado para abrir la carta de cumplemes ✨
+        </p>
+
+        <div class="envelope-stage">
+            <button type="button" class="envelope-btn" id="envelope-btn" aria-expanded="false" aria-controls="letter-card">
+                <div class="envelope-box">
+                    <div class="envelope-flap"></div>
+                    <div class="envelope-pocket"></div>
+                    <div class="wax-seal">♥</div>
+                </div>
+                <p class="envelope-hint" id="envelope-hint">Pulsa aquí para abrir el sobre</p>
+            </button>
+        </div>
+
+        <article class="letter-card" id="letter-card">
+            <div class="letter-top-row">
+                <span class="letter-date">14 · Para Agus</span>
+                <button type="button" class="toggle-envelope-btn" id="close-letter-btn">Cerrar carta</button>
+            </div>
+
+            <h2 class="letter-salutation" id="letter-salutation"></h2>
+            <div class="letter-body" id="letter-body"></div>
+            <div class="letter-sign" id="letter-sign"></div>
+        </article>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        // PERSONALIZA AQUÍ TU CARTA DE CUMPLEMES
+        const anniversaryLetter = {
+            salutation: 'Feliz cumplemes, mi vida.',
+            paragraphs: [
+                'Hoy tocaba celebrar nuestro cumplemes con un mac, aunque nos pille en medio de este viaje tan largo, no quería dejar pasar este día sin escribirte algo especial aquí dentro.',
+                'Echo muchísimo de menos tenerte cerca, tus abrazos, tus besos, tu risa y esos ratos tontos en los que no hace falta nada más. Cada día que pasa es un día menos para volver a vernos y recuperar todo el tiempo que llevamos a distancia.',
+                'No hay palabras suficientes para describir lo especiales que son los días a tu lado, lo fácil que pasan las horas contigo y lo feliz que soy a tu lado. Echo de menos sentirte aqui a mi lado, acariciar tu carita suave y apachurrarme contigo. 1 año y 5 meses a tu lado se me han hecho muy muy cortos.',
+                'Gracias por cada momento compartido, por hacerme reír incluso en los días más tontos y por ser mi persona favorita. Te quiero con locura y estoy deseando abrazarte fuerte en cuanto vuelvas.'
+            ],
+            sign: 'Con todo mi cariño, siempre aquí para ti mi chiquitita.'
+        };
+
+        const envelopeBtn = document.getElementById('envelope-btn');
+        const envelopeHint = document.getElementById('envelope-hint');
+        const letterCard = document.getElementById('letter-card');
+        const closeLetterBtn = document.getElementById('close-letter-btn');
+
+        const salutationEl = document.getElementById('letter-salutation');
+        const bodyEl = document.getElementById('letter-body');
+        const signEl = document.getElementById('letter-sign');
+
+        function populateLetter() {
+            salutationEl.textContent = anniversaryLetter.salutation;
+            bodyEl.innerHTML = '';
+
+            anniversaryLetter.paragraphs.forEach((text) => {
+                const p = document.createElement('p');
+                p.textContent = text;
+                bodyEl.appendChild(p);
+            });
+
+            signEl.textContent = anniversaryLetter.sign;
+        }
+
+        function openLetter() {
+            envelopeBtn.classList.add('open');
+            envelopeBtn.setAttribute('aria-expanded', 'true');
+            envelopeHint.textContent = 'Sobre abierto';
+
+            letterCard.classList.remove('visible');
+            void letterCard.offsetWidth;
+            letterCard.classList.add('visible');
+        }
+
+        function closeLetter() {
+            envelopeBtn.classList.remove('open');
+            envelopeBtn.setAttribute('aria-expanded', 'false');
+            envelopeHint.textContent = 'Pulsa aquí para volver a abrir el sobre';
+            letterCard.classList.remove('visible');
+        }
+
+        envelopeBtn.addEventListener('click', () => {
+            if (!envelopeBtn.classList.contains('open')) {
+                openLetter();
+            } else {
+                closeLetter();
+            }
+        });
+
+        closeLetterBtn.addEventListener('click', closeLetter);
+
+        populateLetter();
+    </script>
+
+</body>
+</html>
