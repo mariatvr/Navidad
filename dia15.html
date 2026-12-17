@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 15 - Atrapa al pingüino</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 580px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #c0c0c0;
+            margin-bottom: 22px;
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        /* --- MARCADOR --- */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            max-width: 440px;
+            margin: 0 auto 18px auto;
+            background-color: var(--card-bg);
+            border: 1px solid rgba(139, 125, 86, 0.4);
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .stat-val {
+            color: var(--door-gold);
+            font-size: 1.15rem;
+            margin-left: 4px;
+        }
+
+        /* --- TABLERO 4x4 --- */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 440px;
+            margin: 0 auto 24px auto;
+            user-select: none;
+        }
+
+        .hole {
+            aspect-ratio: 1 / 1;
+            background-color: var(--card-bg);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.65);
+            transition: border-color 0.15s ease, transform 0.08s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hole:active {
+            transform: scale(0.94);
+        }
+
+        .hole.active {
+            border-color: var(--door-gold);
+            background-color: rgba(139, 125, 86, 0.16);
+        }
+
+        .target-emoji {
+            display: inline-block;
+            transform: scale(0);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .hole.active .target-emoji {
+            transform: scale(1);
+        }
+
+        .hole.hit {
+            background-color: rgba(104, 53, 52, 0.65);
+            border-color: #a85352;
+        }
+
+        /* --- BOTÓN INICIAR --- */
+        .start-btn {
+            background-color: var(--door-gold);
+            color: #0b0e14;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(139, 125, 86, 0.35);
+            transition: all 0.2s ease;
+            margin-bottom: 24px;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            background-color: #9d8e63;
+            transform: translateY(-2px);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* --- PREMIO DESBLOQUEADO --- */
+        .reward-box {
+            display: none;
+            max-width: 440px;
+            margin: 0 auto 25px auto;
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--door-gold);
+            border-radius: 14px;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .reward-box h2 {
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+            font-size: 1.35rem;
+            margin-bottom: 8px;
+        }
+
+        .reward-box p {
+            color: #e2e2e2;
+            font-size: 0.96rem;
+            line-height: 1.55;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            background-color: #8a4645;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 460px) {
+            .game-grid {
+                max-width: 360px;
+                gap: 9px;
+            }
+
+            .hole {
+                font-size: 2.05rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 15</h1>
+        <p class="subtitle">
+            ¡Atrapa todos los pingüinos que puedas en 25 segundos! Llega a <strong>20 puntos</strong> para desbloquear recompensa 🐧✨
+        </p>
+
+        <div class="stats-bar">
+            <div>Pingüinos: <span class="stat-val" id="score">0</span></div>
+            <div>Tiempo: <span class="stat-val" id="time">25</span>s</div>
+        </div>
+
+        <div class="game-grid" id="game-grid">
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+            <div class="hole"><span class="target-emoji">🐧</span></div>
+        </div>
+
+        <button class="start-btn" id="start-btn" onclick="startGame()">¡Empezar partida!</button>
+
+        <div class="reward-box" id="reward-box">
+            <h2 id="reward-title"></h2>
+            <p id="reward-text"></p>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        const GOAL_SCORE = 20;
+        const GAME_DURATION = 25;
+
+        const holes = document.querySelectorAll('.hole');
+        const scoreEl = document.getElementById('score');
+        const timeEl = document.getElementById('time');
+        const startBtn = document.getElementById('start-btn');
+        const rewardBox = document.getElementById('reward-box');
+        const rewardTitle = document.getElementById('reward-title');
+        const rewardText = document.getElementById('reward-text');
+
+        let score = 0;
+        let timeLeft = GAME_DURATION;
+        let isPlaying = false;
+        let lastHoleIndex = -1;
+        let peepTimeout = null;
+        let countdownInterval = null;
+
+        function getRandomHole() {
+            const idx = Math.floor(Math.random() * holes.length);
+            if (idx === lastHoleIndex) return getRandomHole();
+            lastHoleIndex = idx;
+            return holes[idx];
+        }
+
+        function peep() {
+            if (!isPlaying) return;
+
+            const hole = getRandomHole();
+            hole.classList.remove('hit');
+            hole.classList.add('active');
+
+            const stayTime = Math.floor(Math.random() * 280) + 400;
+
+            peepTimeout = setTimeout(() => {
+                hole.classList.remove('active');
+                if (isPlaying) peep();
+            }, stayTime);
+        }
+
+        function startGame() {
+            score = 0;
+            timeLeft = GAME_DURATION;
+            isPlaying = true;
+            scoreEl.textContent = score;
+            timeEl.textContent = timeLeft;
+            startBtn.disabled = true;
+            rewardBox.style.display = 'none';
+
+            holes.forEach(h => h.classList.remove('active', 'hit'));
+
+            peep();
+
+            countdownInterval = setInterval(() => {
+                timeLeft--;
+                timeEl.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearTimeout(peepTimeout);
+            clearInterval(countdownInterval);
+            holes.forEach(h => h.classList.remove('active'));
+            startBtn.disabled = false;
+            startBtn.textContent = 'Jugar otra vez';
+
+            rewardBox.style.display = 'block';
+
+            if (score >= GOAL_SCORE) {
+                rewardTitle.textContent = `🎉 ¡Reto superado (${score} pingüinos)! 🎉`;
+                rewardText.textContent = 'Te has ganado un vale oficial por una hamburguesita y unos nuggets del mac. ¡Guárdalo bien que tiene validez infinita!';
+            } else {
+                rewardTitle.textContent = `Casi... ¡has atrapado ${score}!`;
+                rewardText.textContent = `Te has quedado a nada de los ${GOAL_SCORE} pingüinos. Dale a "Jugar otra vez" y ve a por ellos.`;
+            }
+        }
+
+        holes.forEach(hole => {
+            hole.addEventListener('pointerdown', (e) => {
+                if (!isPlaying || !hole.classList.contains('active')) return;
+                e.preventDefault();
+
+                score += 1;
+                scoreEl.textContent = score;
+
+                hole.classList.remove('active');
+                hole.classList.add('hit');
+            });
+        });
+    </script>
+
+</body>
+</html>

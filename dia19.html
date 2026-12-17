@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 19 - Cápsulas de razones</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 26px 16px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.7s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.35rem;
+            margin-bottom: 6px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #c5c5c5;
+            margin-bottom: 20px;
+            font-size: 0.96rem;
+            line-height: 1.45;
+        }
+
+        /* --- MÁQUINA DE CÁPSULAS --- */
+        .machine-card {
+            background-color: var(--card-bg);
+            border: 1.5px solid rgba(139, 125, 86, 0.5);
+            border-radius: 18px;
+            padding: 22px 18px;
+            margin-bottom: 22px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
+        }
+
+        .counter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #c8c8c8;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .counter-badge {
+            color: var(--door-gold);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .capsule-orb {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 18px auto;
+            border-radius: 50%;
+            background: linear-gradient(145deg, rgba(104, 53, 52, 0.9), rgba(22, 27, 36, 0.95));
+            border: 2px solid var(--door-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 20px rgba(139, 125, 86, 0.22);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+
+        .capsule-orb.pop {
+            transform: scale(1.12) rotate(12deg);
+        }
+
+        .reason-box {
+            min-height: 96px;
+            background-color: rgba(11, 14, 20, 0.88);
+            border: 1px solid rgba(139, 125, 86, 0.35);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .reason-tag {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            color: var(--door-gold);
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .reason-text {
+            font-size: 1rem;
+            color: #f3f3f3;
+            line-height: 1.55;
+        }
+
+        .dispense-btn {
+            width: 100%;
+            min-height: 52px;
+            background-color: var(--door-gold);
+            color: #0b0e14;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 16px rgba(139, 125, 86, 0.35);
+            transition: transform 0.14s ease, background-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .dispense-btn:active {
+            transform: scale(0.97);
+        }
+
+        .reset-btn {
+            width: 100%;
+            min-height: 44px;
+            margin-top: 10px;
+            background-color: transparent;
+            color: #c8c8c8;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 25px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .reset-btn:active {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 13px 32px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .back-button:active {
+            background-color: #8a4645;
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 19</h1>
+        <p class="subtitle">
+            Toca para sacar una cápsula con razones por las que te quiero 💛✨
+        </p>
+
+        <div class="machine-card">
+            <div class="counter-row">
+                <span>Cápsulas abiertas</span>
+                <span class="counter-badge" id="counter-badge">0 / 8</span>
+            </div>
+
+            <div class="capsule-orb" id="capsule-orb">💛</div>
+
+            <div class="reason-box">
+                <span class="reason-tag" id="reason-tag">Lista para abrir</span>
+                <p class="reason-text" id="reason-text">
+                    Pulsa el botón para que salga tu primera cápsula de hoy.
+                </p>
+            </div>
+
+            <button type="button" class="dispense-btn" id="dispense-btn">Sacar cápsula</button>
+            <button type="button" class="reset-btn" id="reset-btn">Reiniciar cápsulas</button>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        // EDITA AQUÍ LAS RAZONES QUE SALEN EN CADA CÁPSULA
+        const reasons = [
+            {
+                emoji: '😊',
+                tag: 'Tu sonrisa',
+                text: 'Por cómo te ilumina la cara cuando algo te hace gracia de verdad y contagias a cualquiera que esté contigo con tu risa.'
+            },
+            {
+                emoji: '🫂',
+                tag: 'Refugio',
+                text: 'Porque contigo todo es más fácil y un simple abrazo tuyo y apachucharme contigo reinicia cualquier mal día.'
+            },
+            {
+                emoji: '😂',
+                tag: 'Complicidad',
+                text: 'Por nuestras bromas internas, las risas tontas sin sentido y lo rápido que nos entendemos con cualquier cosa.'
+            },
+            {
+                emoji: '🌟',
+                tag: 'Cómo eres',
+                text: 'Por tu forma de ser, auténtica, cercana y con ese punto único que hace que no haya nadie igual. Siempre te digo que me encanta el amor que desprendes hacia toda tu familia y ellos hacia tí. También me encanta lo buena que eres siempre con tus amigas y con los tuyos.'
+            },
+            {
+                emoji: '🛋️',
+                tag: 'El día a día',
+                text: 'Porque hasta quedar para no hacer nada se vuelve especial solo por compartirlo contigo.'
+            },
+            {
+                emoji: '💬',
+                tag: 'Pasatiempo',
+                text: 'Por los momentos que pasamos juntas ya sea pintando, jugando al valorant o haciendo cualquier plan que hace que se me pasen las horas volando contigo.'
+            },
+            {
+                emoji: '💪',
+                tag: 'Admiración',
+                text: 'Por lo mucho que vales y las ganas que le pones a las cosas que te importan, el arte que tienes aunque tu no lo sepas ver. Tienes mucho potencial y sin duda admiro todo lo que haces y sabes hacer.'
+            },
+            {
+                emoji: '⏳',
+                tag: 'Ganas de verte',
+                text: 'Porque cada día que pasa se nota más lo mucho que te echo de menos y las ganas que tengo de tenerte cerca. Eres tan fácil de querer y es tán especial tenerte al lado y pasar tiempo contigo que cualquiera quisiera tener alguien como tú cerca.'
+            }
+        ];
+
+        const STORAGE_KEY = 'capsulas_razones_dia20_visto';
+        let seenIndices = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        seenIndices = seenIndices.filter((i) => Number.isInteger(i) && i >= 0 && i < reasons.length);
+
+        const counterBadge = document.getElementById('counter-badge');
+        const capsuleOrb = document.getElementById('capsule-orb');
+        const reasonTag = document.getElementById('reason-tag');
+        const reasonText = document.getElementById('reason-text');
+        const dispenseBtn = document.getElementById('dispense-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        function updateCounter() {
+            counterBadge.textContent = `${seenIndices.length} / ${reasons.length}`;
+        }
+
+        function dispenseCapsule() {
+            let remaining = reasons.map((_, idx) => idx).filter((idx) => !seenIndices.includes(idx));
+
+            if (remaining.length === 0) {
+                seenIndices = [];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(seenIndices));
+                remaining = reasons.map((_, idx) => idx);
+            }
+
+            const chosenIndex = remaining[Math.floor(Math.random() * remaining.length)];
+            seenIndices.push(chosenIndex);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seenIndices));
+
+            const item = reasons[chosenIndex];
+            capsuleOrb.textContent = item.emoji;
+            capsuleOrb.classList.remove('pop');
+            void capsuleOrb.offsetWidth;
+            capsuleOrb.classList.add('pop');
+
+            reasonTag.textContent = `Cápsula #${chosenIndex + 1} · ${item.tag}`;
+            reasonText.textContent = item.text;
+            updateCounter();
+        }
+
+        resetBtn.addEventListener('click', () => {
+            seenIndices = [];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seenIndices));
+            capsuleOrb.textContent = '💛';
+            reasonTag.textContent = 'Reiniciado';
+            reasonText.textContent = 'Pulsa el botón para empezar a sacar cápsulas de nuevo.';
+            updateCounter();
+        });
+
+        dispenseBtn.addEventListener('click', dispenseCapsule);
+        updateCounter();
+    </script>
+
+</body>
+</html>

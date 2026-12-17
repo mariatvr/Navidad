@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 17 - Adivina la película</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 26px 16px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.7s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.35rem;
+            margin-bottom: 6px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #c5c5c5;
+            margin-bottom: 20px;
+            font-size: 0.96rem;
+            line-height: 1.45;
+        }
+
+        /* --- BARRA DE PROGRESO --- */
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #c8c8c8;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-score {
+            color: var(--door-gold);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--door-red), var(--door-gold));
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        /* --- TARJETA DEL RETO --- */
+        .quiz-card {
+            background-color: var(--card-bg);
+            border: 1.5px solid rgba(139, 125, 86, 0.45);
+            border-radius: 18px;
+            padding: 24px 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .category-pill {
+            display: inline-block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            color: var(--door-gold);
+            background-color: rgba(139, 125, 86, 0.12);
+            border: 1px solid rgba(139, 125, 86, 0.35);
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+            font-weight: bold;
+        }
+
+        .emoji-stage {
+            font-size: clamp(2.3rem, 8.8vw, 3.1rem);
+            letter-spacing: 8px;
+            padding: 18px 12px;
+            margin-bottom: 20px;
+            background-color: rgba(11, 14, 20, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            user-select: none;
+        }
+
+        /* --- BOTONES DE RESPUESTA --- */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .option-btn {
+            width: 100%;
+            min-height: 52px;
+            padding: 13px 16px;
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid rgba(139, 125, 86, 0.35);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: rgba(46, 125, 79, 0.28);
+            border-color: #52b788;
+            color: #e9fff2;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(168, 56, 56, 0.28);
+            border-color: #d9534f;
+            color: #ffdede;
+        }
+
+        /* --- FEEDBACK Y BOTÓN SIGUIENTE --- */
+        .feedback-box {
+            display: none;
+            margin-top: 16px;
+            padding: 14px 15px;
+            border-radius: 12px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid var(--door-gold);
+            text-align: left;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: #e5e5e5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-box.visible {
+            display: block;
+        }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            min-height: 50px;
+            margin-top: 16px;
+            background-color: var(--door-gold);
+            color: #0b0e14;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(139, 125, 86, 0.3);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .next-btn.visible {
+            display: block;
+        }
+
+        .next-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* --- PANTALLA FINAL --- */
+        .final-screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .final-screen.visible {
+            display: block;
+        }
+
+        .final-score-badge {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--door-gold);
+            margin: 10px 0 14px 0;
+        }
+
+        .final-message {
+            color: #e2e2e2;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .retry-btn {
+            width: 100%;
+            min-height: 48px;
+            background-color: transparent;
+            color: var(--door-gold);
+            border: 1.5px solid var(--door-gold);
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .retry-btn:active {
+            background-color: var(--door-gold);
+            color: #0b0e14;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 13px 32px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .back-button:active {
+            background-color: #8a4645;
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 17</h1>
+        <p class="subtitle">
+            ¿Eres capaz de adivinar qué película se esconde detrás de estos emojis? 🎬🍿
+        </p>
+
+        <div id="quiz-area">
+            <div class="progress-header">
+                <span id="question-counter">Película 1 de 6</span>
+                <span class="progress-score" id="score-counter">Aciertos: 0</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="quiz-card">
+                <span class="category-pill" id="category-pill">Pista</span>
+                <div class="emoji-stage" id="emoji-stage">🚢🧊💔🌊</div>
+                <div class="options-list" id="options-list"></div>
+                <div class="feedback-box" id="feedback-box"></div>
+                <button type="button" class="next-btn" id="next-btn">Siguiente película</button>
+            </div>
+        </div>
+
+        <div class="quiz-card final-screen" id="final-screen">
+            <span class="category-pill">Resultado de cine</span>
+            <div class="final-score-badge" id="final-score-badge">6 / 6</div>
+            <p class="final-message" id="final-message"></p>
+            <button type="button" class="retry-btn" id="retry-btn">Volver a jugar</button>
+        </div>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        // EDITA AQUÍ LAS PELÍCULAS, EMOJIS Y COMENTARIOS SI QUIERES METER VUESTRAS FAVORITAS
+        const movieChallenges = [
+            {
+                hint: 'Clásico del cine',
+                emojis: '🚢🧊💔🌊',
+                options: [
+                    'Titanic',
+                    'Piratas del Caribe',
+                    'Náufrago'
+                ],
+                correctIndex: 0,
+                comment: '¡Titanic! La del barco, el iceberg y la puerta donde cabían dos.'
+            },
+            {
+                hint: 'Aventura y emoción',
+                emojis: '🎈🏠👴👦',
+                options: [
+                    'Del Revés (Inside Out)',
+                    'Up',
+                    'Toy Story'
+                ],
+                correctIndex: 1,
+                comment: '¡Up! Imposible no emocionarse con los primeros diez minutos de esa peli.'
+            },
+            {
+                hint: 'Mundo submarino',
+                emojis: '🐠🔍🌊🦈',
+                options: [
+                    'La Sirenita',
+                    'Tiburón',
+                    'Buscando a Nemo'
+                ],
+                correctIndex: 2,
+                comment: '¡Buscando a Nemo! "Sigue nadando, sigue nadando..."'
+            },
+            {
+                hint: 'Magia y hechizos',
+                emojis: '⚡👓🦉🏰',
+                options: [
+                    'El Señor de los Anillos',
+                    'Harry Potter',
+                    'Las Crónicas de Narnia'
+                ],
+                correctIndex: 1,
+                comment: '¡Harry Potter! Un buen maratón de manta y sofá nunca falla.'
+            },
+            {
+                hint: 'Suspense y llamadas',
+                emojis: '😱📞🔪🎭',
+                options: [
+                    'Scream',
+                    'Scary Movie',
+                    'El Conjuro'
+                ],
+                correctIndex: 0,
+                comment: '¡Scream! "¿Cuál es tu película de terror favorita?"'
+            },
+            {
+                hint: 'Animación y emociones',
+                emojis: '🧠😊😢😡',
+                options: [
+                    'Soul',
+                    'Coco',
+                    'Del Revés (Inside Out)'
+                ],
+                correctIndex: 2,
+                comment: '¡Del Revés! Alegría, Tristeza, Ira y compañía mandando desde dentro.'
+            }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const quizArea = document.getElementById('quiz-area');
+        const finalScreen = document.getElementById('final-screen');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreCounter = document.getElementById('score-counter');
+        const progressFill = document.getElementById('progress-fill');
+        const categoryPill = document.getElementById('category-pill');
+        const emojiStage = document.getElementById('emoji-stage');
+        const optionsList = document.getElementById('options-list');
+        const feedbackBox = document.getElementById('feedback-box');
+        const nextBtn = document.getElementById('next-btn');
+        const finalScoreBadge = document.getElementById('final-score-badge');
+        const finalMessage = document.getElementById('final-message');
+        const retryBtn = document.getElementById('retry-btn');
+
+        function renderQuestion() {
+            answered = false;
+            const item = movieChallenges[currentIndex];
+
+            questionCounter.textContent = `Película ${currentIndex + 1} de ${movieChallenges.length}`;
+            scoreCounter.textContent = `Aciertos: ${score}`;
+            progressFill.style.width = `${(currentIndex / movieChallenges.length) * 100}%`;
+
+            categoryPill.textContent = item.hint;
+            emojiStage.textContent = item.emojis;
+            feedbackBox.classList.remove('visible');
+            feedbackBox.textContent = '';
+            nextBtn.classList.remove('visible');
+            nextBtn.textContent = currentIndex === movieChallenges.length - 1 ? 'Ver resultado' : 'Siguiente película';
+
+            optionsList.innerHTML = '';
+            item.options.forEach((optionText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.textContent = optionText;
+                btn.addEventListener('click', () => handleAnswer(idx, btn));
+                optionsList.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const item = movieChallenges[currentIndex];
+            const buttons = optionsList.querySelectorAll('.option-btn');
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === item.correctIndex) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (selectedIndex === item.correctIndex) {
+                score++;
+                scoreCounter.textContent = `Aciertos: ${score}`;
+                feedbackBox.textContent = `✅ ${item.comment}`;
+            } else {
+                clickedBtn.classList.add('wrong');
+                feedbackBox.textContent = `❌ ¡Casi! ${item.comment}`;
+            }
+
+            feedbackBox.classList.add('visible');
+            nextBtn.classList.add('visible');
+        }
+
+        function showResults() {
+            progressFill.style.width = '100%';
+            quizArea.style.display = 'none';
+            finalScreen.classList.add('visible');
+            finalScoreBadge.textContent = `${score} / ${movieChallenges.length}`;
+
+            if (score === movieChallenges.length) {
+                finalMessage.textContent = '¡Pleno de cine! Te has ganado elegir la próxima peli de sofá y manta.';
+            } else if (score >= 4) {
+                finalMessage.textContent = 'Realmente no era difícil, ni tan mal jeje.';
+            } else {
+                finalMessage.textContent = '¡Hay que hacer maratón de pelis en cuanto vuelvas! Dale a volver a jugar si quieres revancha.';
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex < movieChallenges.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        retryBtn.addEventListener('click', () => {
+            currentIndex = 0;
+            score = 0;
+            finalScreen.classList.remove('visible');
+            quizArea.style.display = 'block';
+            renderQuestion();
+        });
+
+        renderQuestion();
+    </script>
+
+</body>
+</html>

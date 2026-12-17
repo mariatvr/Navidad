@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Día 16 - Palabras horizontales</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --door-red: #683534;
+            --door-gold: #8b7d56;
+            --card-bg: #161b24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 2px, transparent 0);
+            background-size: 60px 60px;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 26px 16px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.7s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 2.35rem;
+            margin-bottom: 6px;
+            color: var(--door-gold);
+            font-family: serif;
+            font-style: italic;
+        }
+
+        .subtitle {
+            color: #c5c5c5;
+            margin-bottom: 20px;
+            font-size: 0.96rem;
+            line-height: 1.45;
+        }
+
+        /* --- TABLERO HORIZONTAL --- */
+        .board-card {
+            background-color: var(--card-bg);
+            border: 1.5px solid rgba(139, 125, 86, 0.45);
+            border-radius: 18px;
+            padding: 20px 14px;
+            margin-bottom: 18px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .grid-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .word-row {
+            display: grid;
+            grid-template-columns: repeat(5, 44px);
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .word-row.active {
+            transform: scale(1.03);
+        }
+
+        .letter-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 9px;
+            background-color: rgba(11, 14, 20, 0.9);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-transform: uppercase;
+            transition: all 0.22s ease;
+        }
+
+        .word-row.active .letter-box {
+            border-color: rgba(214, 195, 141, 0.55);
+        }
+
+        .letter-box.hinted {
+            background-color: rgba(139, 125, 86, 0.24);
+            border-color: var(--door-gold);
+            color: #f7e9c3;
+        }
+
+        .word-row.solved .letter-box {
+            background-color: rgba(46, 125, 79, 0.28);
+            border-color: #52b788;
+            color: #e9fff2;
+        }
+
+        /* --- PANEL DE PISTA E INPUT (CÓMODO EN MÓVIL) --- */
+        .clue-card {
+            background-color: var(--card-bg);
+            border: 1.5px solid rgba(139, 125, 86, 0.45);
+            border-radius: 16px;
+            padding: 18px 16px;
+            margin-bottom: 20px;
+            text-align: left;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+        }
+
+        .clue-label {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            color: var(--door-gold);
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .clue-text {
+            font-size: 1rem;
+            color: #f2f2f2;
+            line-height: 1.5;
+            margin-bottom: 14px;
+            min-height: 44px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .word-input {
+            flex: 1;
+            min-height: 48px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(139, 125, 86, 0.45);
+            background-color: #0b0e14;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            outline: none;
+        }
+
+        .word-input:focus {
+            border-color: var(--door-gold);
+        }
+
+        .check-btn {
+            min-height: 48px;
+            padding: 0 18px;
+            border-radius: 12px;
+            border: none;
+            background-color: var(--door-gold);
+            color: #0b0e14;
+            font-size: 0.96rem;
+            font-weight: bold;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .check-btn:active {
+            transform: scale(0.97);
+        }
+
+        .feedback-msg {
+            margin-top: 10px;
+            font-size: 0.88rem;
+            min-height: 20px;
+            color: #e2b86e;
+            font-weight: 600;
+        }
+
+        .feedback-msg.error {
+            color: #ff8e8e;
+        }
+
+        .feedback-msg.ok {
+            color: #7ee2a8;
+        }
+
+        /* --- TARJETA DE SECRETO DESBLOQUEADO --- */
+        .secret-card {
+            display: none;
+            background: linear-gradient(160deg, rgba(104, 53, 52, 0.28) 0%, var(--card-bg) 55%);
+            border: 1.5px solid var(--door-gold);
+            border-radius: 18px;
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            text-align: left;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(139, 125, 86, 0.22);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .secret-card.visible {
+            display: block;
+        }
+
+        .secret-tag {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: var(--door-gold);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .secret-heading {
+            font-family: serif;
+            font-style: italic;
+            font-size: 1.45rem;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .secret-body {
+            color: #f0f0f0;
+            font-size: 1rem;
+            line-height: 1.65;
+            white-space: pre-line;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: var(--door-red);
+            color: white;
+            text-decoration: none;
+            padding: 13px 32px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .back-button:active {
+            background-color: #8a4645;
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Día 16</h1>
+        <p class="subtitle">
+            Adivina las 5 palabras de 5 letras para desbloquear la tarjeta secreta 🔐✨
+        </p>
+
+        <div class="board-card">
+            <div class="grid-rows" id="grid-rows"></div>
+        </div>
+
+        <div class="clue-card" id="clue-card">
+            <div class="clue-label" id="clue-label">Palabra 1 de 5</div>
+            <p class="clue-text" id="clue-text"></p>
+
+            <div class="input-row">
+                <input
+                    type="text"
+                    id="word-input"
+                    class="word-input"
+                    maxlength="5"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    placeholder="Escribe 5 letras"
+                />
+                <button type="button" class="check-btn" id="check-btn">Comprobar</button>
+            </div>
+
+            <div class="feedback-msg" id="feedback-msg"></div>
+        </div>
+
+        <!-- TARJETA DEL SECRETO: SUSTITUYE EL TEXTO DE DENTRO DE <p id="secret-body"> POR TU SECRETO -->
+        <article class="secret-card" id="secret-card">
+            <div class="secret-tag">Secreto desbloqueado</div>
+            <h2 class="secret-heading">Un secreto para ti...</h2>
+            <p class="secret-body" id="secret-body">Tengo un par de páginas de diario escritas sobre nosotras cuando nos estábamos conociendo jeje</p>
+        </article>
+
+        <a href="index.html" class="back-button">Volver al calendario</a>
+    </div>
+
+    <script>
+        const puzzleWords = [
+            {
+                word: 'CABLE',
+                clue: 'Hilo que conecta el móvil al cargador o lleva electricidad.'
+            },
+            {
+                word: 'PLENO',
+                clue: 'Cuando tiras todos los bolos de una tirada sin fallar.'
+            },
+            {
+                word: 'MUSEO',
+                clue: 'Lugar donde se exponen cuadros, esculturas y arte.'
+            },
+            {
+                word: 'RASGO',
+                clue: 'Característica o detalle que distingue a alguien o algo.'
+            },
+            {
+                word: 'PLAYA',
+                clue: 'Sitio con arena y mar donde tomar el sol o bañarse.'
+            }
+        ];
+
+        const solved = Array(puzzleWords.length).fill(false);
+        // Guarda las letras acertadas en su posición exacta para cada fila
+        const revealedLetters = puzzleWords.map((item) => Array(item.word.length).fill(''));
+        let activeRow = 0;
+
+        const gridRowsEl = document.getElementById('grid-rows');
+        const clueCardEl = document.getElementById('clue-card');
+        const clueLabelEl = document.getElementById('clue-label');
+        const clueTextEl = document.getElementById('clue-text');
+        const wordInputEl = document.getElementById('word-input');
+        const checkBtnEl = document.getElementById('check-btn');
+        const feedbackMsgEl = document.getElementById('feedback-msg');
+        const secretCardEl = document.getElementById('secret-card');
+
+        function renderBoard() {
+            gridRowsEl.innerHTML = '';
+
+            puzzleWords.forEach((item, rIdx) => {
+                const row = document.createElement('div');
+                row.className = 'word-row';
+                if (rIdx === activeRow && !solved.every(Boolean)) row.classList.add('active');
+                if (solved[rIdx]) row.classList.add('solved');
+
+                for (let cIdx = 0; cIdx < item.word.length; cIdx++) {
+                    const box = document.createElement('div');
+                    box.className = 'letter-box';
+                    const letter = solved[rIdx] ? item.word[cIdx] : revealedLetters[rIdx][cIdx];
+                    if (letter && !solved[rIdx]) {
+                        box.classList.add('hinted');
+                    }
+                    box.textContent = letter || '';
+                    row.appendChild(box);
+                }
+
+                row.addEventListener('click', () => {
+                    if (solved.every(Boolean)) return;
+                    activeRow = rIdx;
+                    feedbackMsgEl.textContent = '';
+                    feedbackMsgEl.className = 'feedback-msg';
+                    renderBoard();
+                    renderClue();
+                    wordInputEl.focus();
+                });
+
+                gridRowsEl.appendChild(row);
+            });
+        }
+
+        function renderClue() {
+            if (solved.every(Boolean)) {
+                clueCardEl.style.display = 'none';
+                secretCardEl.classList.add('visible');
+                return;
+            }
+
+            const item = puzzleWords[activeRow];
+            clueLabelEl.textContent = `Palabra ${activeRow + 1} de ${puzzleWords.length} (5 letras)`;
+            clueTextEl.textContent = item.clue;
+            wordInputEl.value = solved[activeRow] ? item.word : '';
+            wordInputEl.disabled = solved[activeRow];
+            checkBtnEl.disabled = solved[activeRow];
+        }
+
+        function normalizeWord(str) {
+            return str
+                .trim()
+                .toUpperCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function checkAnswer() {
+            if (solved[activeRow]) return;
+
+            const guess = normalizeWord(wordInputEl.value);
+            const target = puzzleWords[activeRow].word;
+
+            if (guess.length !== target.length) {
+                feedbackMsgEl.textContent = `Escribe una palabra de ${target.length} letras.`;
+                feedbackMsgEl.className = 'feedback-msg error';
+                return;
+            }
+
+            let matchedCount = 0;
+            for (let i = 0; i < target.length; i++) {
+                if (guess[i] === target[i]) {
+                    revealedLetters[activeRow][i] = target[i];
+                    matchedCount++;
+                }
+            }
+
+            if (guess === target) {
+                solved[activeRow] = true;
+                feedbackMsgEl.textContent = `¡Exacto! "${target}" acertada.`;
+                feedbackMsgEl.className = 'feedback-msg ok';
+
+                const nextUnsolved = solved.findIndex((isDone) => !isDone);
+                if (nextUnsolved !== -1) {
+                    activeRow = nextUnsolved;
+                }
+
+                renderBoard();
+                renderClue();
+            } else {
+                feedbackMsgEl.textContent = matchedCount > 0
+                    ? `No es la palabra completa, pero se quedan ${matchedCount === 1 ? '1 letra correcta' : `${matchedCount} letras correctas`} en su sitio.`
+                    : 'Esa no es, prueba otra vez con la pista.';
+                feedbackMsgEl.className = 'feedback-msg error';
+                renderBoard();
+            }
+        }
+
+        checkBtnEl.addEventListener('click', checkAnswer);
+        wordInputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkAnswer();
+            }
+        });
+
+        renderBoard();
+        renderClue();
+    </script>
+
+</body>
+</html>
